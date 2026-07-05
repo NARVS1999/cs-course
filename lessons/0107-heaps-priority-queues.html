@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0107: Heaps & Priority Queues</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Heaps & Priority Queues</h1>
+      <p><em>Ang pinakamaliit o pinakamalaki laging nasa taas.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang min-heap at max-heap, at kung paano gamitin ang heapq sa Python.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Heap Properties</h2>
+      <p>Ang <strong>heap</strong> ay isang specialized tree-based data structure na nag-sa-satisfy ng <strong>heap property</strong>:</p>
+      <ul>
+        <li><strong>Min-Heap</strong> — ang parent ay laging mas maliit (o equal) sa mga anak nito. Ang root ang smallest element.</li>
+        <li><strong>Max-Heap</strong> — ang parent ay laging mas malaki (o equal) sa mga anak nito. Ang root ang largest element.</li>
+      </ul>
+      <p>Ang heap ay <strong>complete binary tree</strong> — lahat ng levels ay puno maliban sa last level, na pumupuno mula kaliwa.</p>
+
+      <pre><code># Min-Heap example (conceptual)
+#        10
+#       /  \
+#      20   30
+#     /  \
+#    40   50
+
+# Ang 10 ang smallest. Ang parent (10) < children (20, 30).
+# Ang parent (20) < children (40, 50).</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Array Representation</h2>
+      <p>Ang heap ay efficient na nai-implement gamit ang <strong>array</strong>. Para sa element sa index <code>i</code>:</p>
+      <ul>
+        <li><strong>Left child</strong>: index <code>2*i + 1</code></li>
+        <li><strong>Right child</strong>: index <code>2*i + 2</code></li>
+        <li><strong>Parent</strong>: index <code>(i - 1) // 2</code></li>
+      </ul>
+
+      <pre><code># Array representation ng min-heap above
+# [10, 20, 30, 40, 50]
+#  0   1   2   3   4
+#
+# i=0 (10): left=1 (20), right=2 (30)
+# i=1 (20): left=3 (40), right=4 (50)
+# i=2 (30): wala nang anak (beyond array size)
+
+def left_child(i):
+    return 2 * i + 1
+
+def right_child(i):
+    return 2 * i + 2
+
+def parent(i):
+    return (i - 1) // 2</code></pre>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Heap Operations</h2>
+      <p>Dalawang pangunahing operations:</p>
+      <p><strong>Insert (bubble up):</strong> ilagay ang bagong element sa dulo ng array, pagkatapos ay hayaan itong "umakyat" (swap sa parent) hanggang ma-restore ang heap property.</p>
+
+      <p><strong>Extract-Min (bubble down):</strong> tanggalin ang root (smallest), palitan ng last element, pagkatapos ay hayaan itong "bumaba" (swap sa mas maliit na anak) hanggang ma-restore ang heap property.</p>
+
+      <pre><code>class MinHeap:
+    def __init__(self):
+        self.heap = []
+
+    def insert(self, val):
+        """O(log n) — insert at bubble up."""
+        self.heap.append(val)
+        self._bubble_up(len(self.heap) - 1)
+
+    def _bubble_up(self, i):
+        while i > 0:
+            p = (i - 1) // 2
+            if self.heap[i] >= self.heap[p]:
+                break
+            self.heap[i], self.heap[p] = self.heap[p], self.heap[i]
+            i = p
+
+    def extract_min(self):
+        """O(log n) — remove smallest at bubble down."""
+        if not self.heap:
+            return None
+        if len(self.heap) == 1:
+            return self.heap.pop()
+        min_val = self.heap[0]
+        self.heap[0] = self.heap.pop()
+        self._bubble_down(0)
+        return min_val
+
+    def _bubble_down(self, i):
+        n = len(self.heap)
+        while True:
+            smallest = i
+            left = 2 * i + 1
+            right = 2 * i + 2
+            if left < n and self.heap[left] < self.heap[smallest]:
+                smallest = left
+            if right < n and self.heap[right] < self.heap[smallest]:
+                smallest = right
+            if smallest == i:
+                break
+            self.heap[i], self.heap[smallest] = self.heap[smallest], self.heap[i]
+            i = smallest
+
+# Test
+heap = MinHeap()
+heap.insert(30)
+heap.insert(10)
+heap.insert(50)
+heap.insert(20)
+print(heap.extract_min())  # 10
+print(heap.extract_min())  # 20
+print(heap.extract_min())  # 30</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Isipin mo ang heap na parang pila sa ospital — yung may severe case (pinakamaliit na number sa min-heap) ang nauunang gamutin. Hindi importante kung sino ang nauna."
+      </div>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Python's heapq</h2>
+      <p>Ang Python ay may built-in na <code>heapq</code> module na nagbibigay ng min-heap implementation gamit ang list:</p>
+      <pre><code>import heapq
+
+# Gumawa ng heap
+numbers = [30, 10, 50, 20, 40]
+heapq.heapify(numbers)  # O(n) — i-convert ang list sa heap
+print(numbers)  # [10, 20, 50, 30, 40] — heap property satisfied
+
+# Push — O(log n)
+heapq.heappush(numbers, 15)
+
+# Pop — O(log n)
+smallest = heapq.heappop(numbers)
+print(smallest)  # 10
+
+# Push + Pop in one step
+result = heapq.heappushpop(numbers, 5)  # push 5, then pop smallest
+print(result)  # 5
+
+# Get n smallest/largest
+print(heapq.nsmallest(3, [30, 10, 50, 20, 40]))  # [10, 20, 30]
+print(heapq.nlargest(2, [30, 10, 50, 20, 40]))   # [50, 40]</code></pre>
+
+      <!-- ======== Section 5 ======== -->
+      <h2>Applications</h2>
+      <ul>
+        <li><strong>Priority Queue</strong> — processes na may priority level, kung saan ang highest priority ang nauunang ma-process</li>
+        <li><strong>Heap Sort</strong> — O(n log n) — extract-min nang paulit-ulit hanggang ma-empty ang heap</li>
+        <li><strong>Dijkstra's Algorithm</strong> — shortest path sa graph gamit ang priority queue</li>
+        <li><strong>Median Finding</strong> — gamit ang dalawang heaps (min-heap + max-heap)</li>
+      </ul>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang heapq ay <strong>min-heap</strong> lang. Kung kailangan mo ng max-heap, i-negate ang values: <code>heapq.heappush(max_heap, -value)</code> at i-negate ulit kapag pina-pop.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Sa min-heap, saan matatagpuan ang pinakamaliit na elemento?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Sa root (index 0)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Sa isang leaf node</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Sa rightmost node</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang <code>heapify()</code> ay may time complexity na:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> O(n^2)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> O(n)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> O(log n)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang index ng left child ng node na nasa index i (0-based)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> 2*i</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> i + 1</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> 2*i + 1</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Priority Task Scheduler</h3>
+        <p>Gumamit ng <code>heapq</code> para gumawa ng priority task scheduler. Ang bawat task ay may (priority, description).</p>
+        <ul>
+          <li>Gumawa ng list ng tasks: (3, "Mag-aral ng CS"), (1, "Emergency! Sunog"), (2, "Gumawa ng homework")</li>
+          <li>I-heapify ang list (mas maliit na number = mas mataas na priority)</li>
+          <li>I-process ang tasks isa-isa gamit ang heappop</li>
+          <li>I-print ang description ng bawat task habang ito ay processed</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>heap</strong> ay complete binary tree na may heap property (min o max)</li>
+        <li>Na-i-implement gamit ang array — <code>left=2i+1</code>, <code>right=2i+2</code>, <code>parent=(i-1)//2</code></li>
+        <li><strong>Insert</strong> ay O(log n) — bubble up; <strong>Extract</strong> ay O(log n) — bubble down</li>
+        <li>Python's <code>heapq</code> ay min-heap — gamitin para sa priority queue</li>
+        <li><strong>Heap sort</strong>: insert lahat, extract-min nang paulit-ulit = O(n log n)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.python.org/3/library/heapq.html" target="_blank">Python Docs: heapq</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

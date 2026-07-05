@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0803: Turing Machines & Computability</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Turing Machines & Computability</h1>
+      <p><em>Kung hindi kaya ng TM, hindi kaya ng kahit anong computer.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang Turing machines at ang limits ng computation.
+      </div>
+
+      <h2>Turing Machine</h2>
+      <p>Ang Turing Machine (TM) ay isang abstract machine na may <strong>infinite tape</strong> at isang <strong>read/write head</strong>. Pwede itong magbasa at magsulat sa tape, at gumalaw pakaliwa o pakanan. Binubuo ito ng:</p>
+      <ul>
+        <li>Finite set ng states</li>
+        <li>Tape alphabet (kasama ang blank symbol)</li>
+        <li>Transition function: δ(state, symbol) → (new_state, write_symbol, direction)</li>
+        <li>Start state at accept/reject states</li>
+      </ul>
+      <pre><code># TM Transition Format
+# δ(q0, 0) = (q1, 1, R)  -> sa q0, kung nabasa ang 0,
+#                            pumunta sa q1, isulat ang 1, gumalaw pakanan</code></pre>
+
+      <h2>TM as a Model of Computation</h2>
+      <p>Ang <strong>Church-Turing thesis</strong> ay nagsasabi na anumang function na "computable" ay pwedeng i-compute ng isang Turing machine. Ito ay isang hypothesis, hindi theorem, pero walang nakatutuklas ng counterexample. Lahat ng modernong computers ay Turing-equivalent (kasama ang Python, Java, C++, etc).</p>
+
+      <h2>Decidability</h2>
+      <p>Ang <strong>decidable problems</strong> ay may algorithm na pwedeng sumagot ng "yes" o "no" for all inputs. Ang <strong>undecidable problems</strong> ay wala — walang algorithm na pwedeng sumagot ng tama para sa lahat ng instances.</p>
+      <p>Examples of decidable: "Is this number prime?", "Are these two strings equal?"<br>Examples of undecidable: "Will this program halt?", "Is this CFG ambiguous?"</p>
+
+      <h2>The Halting Problem</h2>
+      <p>Ang Halting Problem ay: "Given a program P at input I, hihinto ba ang program o mag-lo- loop forever?"</p>
+      <p>Proven ni Alan Turing noong 1936 na ito ay <strong>undecidable</strong>. Walang algorithm na pwedeng sumagot ng tama para sa lahat ng programs at inputs. Ang proof ay gumagamit ng <strong>diagonalization</strong> — kung may halt checker H, gagawa ng program Q na maglo-loop kung sasabihin ni H na hihinto ito, at hihinto kung sasabihin ni H na maglo-loop ito — contradiction.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang Turing machine ay ang pinakasimpleng computer na kaya ang lahat ng kaya ng modernong computers. Isipin mong may papel ka na walang katapusan, at may panulat ka na pwedeng bumura at magsulat — kung kaya mong i-compute ang isang bagay gamit lang yan, it's computable.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag mong subukang gumawa ng program na sumasagot ng Halting Problem para sa lahat ng inputs. Imposible ito! May mga specific programs lang na pwedeng i-analyze, pero walang general solution.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tape ng Turing machine?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Finite</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Infinite</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Circular</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang Church-Turing thesis?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Theorem</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Hypothesis</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Law</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang Halting Problem ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Decidable</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Undecidable</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Unsolvable</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Turing Machine Simulator para sa Binary Increment</h3>
+        <p>Gumawa ng TM simulator na nag-i-increment ng binary number. Halimbawa: "1011" → "1100".</p>
+        <pre><code>class TuringMachine:
+    def __init__(self, tape, transitions, start, accept, reject):
+        self.tape = list(tape) + ['_']
+        self.head = 0
+        self.state = start
+        self.accept = accept
+        self.reject = reject
+        self.transitions = transitions
+
+    def step(self):
+        key = (self.state, self.tape[self.head])
+        if key not in self.transitions:
+            return False
+        new_state, write, direction = self.transitions[key]
+        self.tape[self.head] = write
+        self.state = new_state
+        if direction == 'R':
+            self.head += 1
+        else:
+            self.head -= 1
+        if self.head >= len(self.tape):
+            self.tape.append('_')
+        if self.head < 0:
+            self.tape.insert(0, '_')
+            self.head = 0
+        return True
+
+    def run(self):
+        while self.state not in (self.accept, self.reject):
+            if not self.step():
+                break
+        return ''.join(self.tape).strip('_')
+
+# TM transitions for binary increment
+# State format: q0 = start, q1 = carry, q_accept = done
+transitions = {
+    ('q0', '0'): ('q_accept', '1', 'R'),
+    ('q0', '1'): ('q1', '0', 'L'),
+    ('q0', '_'): ('q_accept', '1', 'R'),
+    ('q1', '0'): ('q_accept', '1', 'R'),
+    ('q1', '1'): ('q1', '0', 'L'),
+    ('q1', '_'): ('q_accept', '1', 'R'),
+}
+
+tm = TuringMachine("1011", transitions, 'q0', 'q_accept', 'q_reject')
+result = tm.run()
+print(f"1011 + 1 = {result}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Turing Machine — infinite tape, read/write head, states; moves L/R and writes</li>
+        <li>Church-Turing thesis — anything computable is computable by a TM</li>
+        <li>Decidable — may algorithm; Undecidable — walang algorithm</li>
+        <li>Halting Problem — undecidable (proven by Turing via diagonalization)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/turing-machine/" target="_blank">GeeksforGeeks: Turing Machine</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

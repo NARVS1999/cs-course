@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0302: Logic Gates & Boolean Algebra</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Logic Gates & Boolean Algebra</h1>
+      <p><em>AND, OR, NOT — ang building blocks ng lahat ng digital circuits.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang basic logic gates, truth tables, at Boolean expressions.
+      </div>
+
+      <h2>Boolean Variables</h2>
+      <p>Ang <strong>Boolean algebra</strong> ay gumagamit ng dalawang values: <strong>True (1)</strong> at <strong>False (0)</strong>. Ipinangalan ito kay George Boole. Sa digital circuits, ang Boolean variables ay kumakatawan sa signal voltages — high voltage (1) at low voltage (0).</p>
+
+      <h2>Basic Gates: AND, OR, NOT</h2>
+      <p>Ang <strong>AND gate</strong> ay naglalabas ng 1 kung parehong input ay 1. Ang <strong>OR gate</strong> ay naglalabas ng 1 kung kahit isang input ay 1. Ang <strong>NOT gate</strong> ay inverter — binabaliktad ang input.</p>
+      <pre><code># Basic logic gates in Python
+def and_gate(a, b):
+    return a and b
+
+def or_gate(a, b):
+    return a or b
+
+def not_gate(a):
+    return not a
+
+# Truth tables
+print("AND:", [(a, b, and_gate(a, b)) for a in [0,1] for b in [0,1]])
+print("OR:", [(a, b, or_gate(a, b)) for a in [0,1] for b in [0,1]])
+print("NOT:", [(a, not_gate(a)) for a in [0,1]])</code></pre>
+
+      <h2>Derived Gates: NAND, NOR, XOR, XNOR</h2>
+      <p>Ang <strong>NAND</strong> ay AND followed by NOT — output ay 0 lang kapag parehong 1. Ang <strong>NOR</strong> ay OR followed by NOT — output ay 1 lang kapag parehong 0. Ang <strong>XOR</strong> (exclusive OR) ay naglalabas ng 1 kung magkaiba ang inputs. Ang <strong>XNOR</strong> ay XOR followed by NOT — 1 kapag magkapareho ang inputs.</p>
+      <pre><code>def nand_gate(a, b):
+    return not (a and b)
+
+def xor_gate(a, b):
+    return a != b  # or (a and not b) or (not a and b)
+
+print("XOR:", [(a, b, xor_gate(a, b)) for a in [0,1] for b in [0,1]])</code></pre>
+
+      <h2>Boolean Algebra Laws</h2>
+      <p>May mga batas sa Boolean algebra na ginagamit para gawing simple ang expressions. Ang <strong>De Morgan's Theorem</strong> ay mahalaga: NOT(A AND B) = NOT A OR NOT B, at NOT(A OR B) = NOT A AND NOT B. Iba pang batas: Identity (A AND 1 = A), Null (A AND 0 = 0), Idempotent (A AND A = A), at Complement (A AND NOT A = 0).</p>
+      <pre><code># De Morgan's Theorem verification
+def demorgan_check(a, b):
+    left = not (a and b)
+    right = (not a) or (not b)
+    return left == right  # Always True
+
+print(demorgan_check(0, 0))  # True
+print(demorgan_check(0, 1))  # True
+print(demorgan_check(1, 0))  # True
+print(demorgan_check(1, 1))  # True</code></pre>
+
+      <h2>Combinational Circuits: Half Adder</h2>
+      <p>Ang <strong>half adder</strong> ay nagdadagdag ng dalawang bits at nag-produce ng sum at carry. Ang sum ay XOR ng inputs, at ang carry ay AND ng inputs. Ang <strong>full adder</strong> naman ay nagdadagdag ng tatlong bits (dalawang input + carry-in).</p>
+      <pre><code>def half_adder(a, b):
+    sum_bit = xor_gate(a, b)
+    carry = and_gate(a, b)
+    return (sum_bit, carry)
+
+print(half_adder(0, 0))  # (0, 0)
+print(half_adder(0, 1))  # (1, 0)
+print(half_adder(1, 0))  # (1, 0)
+print(half_adder(1, 1))  # (0, 1)</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang NAND gate ay "universal gate" — kahit anong circuit ay pwedeng gawin gamit lamang ang NAND gates.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag pansinin ang "undefined" behavior ng XOR sa Boolean algebra — sa digital circuits, XOR ay well-defined para sa kahit ilang inputs.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang NAND gate ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> AND then NOT</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> NOT then AND</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> OR then NOT</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang XOR ng 1 at 1?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 0</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 1</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> undefined</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. De Morgan's: NOT(A AND B) = ?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> NOT A AND NOT B</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> NOT A OR NOT B</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> A OR B</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Half Adder Simulation</h3>
+        <p>Simulate a half adder using Python functions — implement and_gate, or_gate, xor_gate, at half_adder.</p>
+        <ul>
+          <li>Define and_gate(a, b) and xor_gate(a, b)</li>
+          <li>Define half_adder(a, b) returning (sum, carry)</li>
+          <li>Test all 4 input combinations</li>
+          <li>Extend to full_adder(a, b, carry_in)</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>AND, OR, NOT ang pangunahing logic gates — bawat isa ay may truth table</li>
+        <li>NAND, NOR, XOR, XNOR ay derived mula sa basic gates</li>
+        <li>De Morgan's Theorem at iba pang laws ay nagpapasimple ng Boolean expressions</li>
+        <li>Half adder at full adder ay combinational circuits para sa binary addition</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:computers" target="_blank">Khan Academy — Computers</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

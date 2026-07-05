@@ -1,0 +1,276 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0104: Stacks & Queues</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Stacks & Queues</h1>
+      <p><em>LIFO at FIFO — dalawang pundamental na ADT.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-implement ang stack at queue gamit ang Python lists, at malaman ang applications.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Stack (LIFO)</h2>
+      <p>Ang <strong>stack</strong> ay isang ADT na sumusunod sa <strong>Last-In, First-Out (LIFO)</strong> principle. Isipin mo ang stack ng pinggan: yung huli mong ilagay sa ibabaw, siya ang una mong kukunin.</p>
+
+      <p>Mga pangunahing operations:</p>
+      <ul>
+        <li><strong>push</strong> — magdagdag ng element sa itaas (top)</li>
+        <li><strong>pop</strong> — tanggalin ang nasa itaas na element</li>
+        <li><strong>peek</strong> — tingnan ang nasa itaas nang hindi tinatanggal</li>
+      </ul>
+
+      <p>Real-world applications ng stack:</p>
+      <ul>
+        <li><strong>Undo</strong> sa text editor — bawat action ay naka-push sa stack; Ctrl+Z ay pop</li>
+        <li><strong>Call stack</strong> — kung paano na-tra-track ng programming languages ang function calls</li>
+        <li><strong>Browser back button</strong> — mga napuntahan mo na pages</li>
+      </ul>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Stack Implementation</h2>
+      <p>Sa Python, ang list ay pwedeng gamitin bilang stack. Ang <code>append()</code> ay push at <code>pop()</code> ay pop:</p>
+      <pre><code>class Stack:
+    def __init__(self):
+        self.items = []
+
+    def push(self, item):
+        """O(1) — magdagdag sa itaas."""
+        self.items.append(item)
+
+    def pop(self):
+        """O(1) — tanggalin ang nasa itaas."""
+        if self.is_empty():
+            raise IndexError("pop from empty stack")
+        return self.items.pop()
+
+    def peek(self):
+        """O(1) — tingnan ang itaas."""
+        if self.is_empty():
+            return None
+        return self.items[-1]
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def size(self):
+        return len(self.items)
+
+# Test
+stack = Stack()
+stack.push(10)
+stack.push(20)
+stack.push(30)
+print(stack.pop())    # 30 — huling nilagay, unang lumabas
+print(stack.peek())   # 20 — itaas na ngayon
+print(stack.size())   # 2</code></pre>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Queue (FIFO)</h2>
+      <p>Ang <strong>queue</strong> ay sumusunod sa <strong>First-In, First-Out (FIFO)</strong> principle. Parang pila sa jeep: yung nauna, siya ang nauunang sumakay.</p>
+
+      <p>Mga pangunahing operations:</p>
+      <ul>
+        <li><strong>enqueue</strong> — magdagdag sa dulo ng pila</li>
+        <li><strong>dequeue</strong> — kunin ang nasa unahan ng pila</li>
+        <li><strong>front</strong> — tingnan ang nasa unahan</li>
+      </ul>
+
+      <p>Applications ng queue:</p>
+      <ul>
+        <li><strong>Printer queue</strong> — naka-line up ang mga documents na ipi-print</li>
+        <li><strong>CPU scheduling</strong> — processes na naghihintay ma-execute</li>
+        <li><strong>BFS (Breadth-First Search)</strong> — graph traversal algorithm</li>
+      </ul>
+
+      <pre><code>class Queue:
+    def __init__(self):
+        self.items = []
+
+    def enqueue(self, item):
+        """O(1) — pumila sa dulo."""
+        self.items.append(item)
+
+    def dequeue(self):
+        """O(n) — umalis sa unahan (shifts elements)."""
+        if self.is_empty():
+            raise IndexError("dequeue from empty queue")
+        return self.items.pop(0)
+
+    def front(self):
+        if self.is_empty():
+            return None
+        return self.items[0]
+
+    def is_empty(self):
+        return len(self.items) == 0
+
+    def size(self):
+        return len(self.items)
+
+# Test
+queue = Queue()
+queue.enqueue("Isa")
+queue.enqueue("Dalawa")
+queue.enqueue("Tatlo")
+print(queue.dequeue())   # Isa — nauna pumila, nauna umalis
+print(queue.front())     # Dalawa — nasa unahan na ngayon</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang paggamit ng list bilang queue (pop(0)) ay O(n) dahil nag-sha-shift ng elements. Para sa efficient queue, gamitin ang <code>collections.deque</code>.
+      </div>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Deque — Double-Ended Queue</h2>
+      <p>Ang <code>collections.deque</code> ay na-optimize para sa mabilis na pag-append at pag-pop sa magkabilang dulo (O(1) sa both ends):</p>
+      <pre><code>from collections import deque
+
+# Deque bilang stack (LIFO)
+stack = deque()
+stack.append(10)      # push sa kanan
+stack.append(20)
+print(stack.pop())    # 20 — pop mula kanan
+
+# Deque bilang queue (FIFO)
+queue = deque()
+queue.append(10)      # enqueue sa kanan
+queue.append(20)
+print(queue.popleft())  # 10 — dequeue mula kaliwa, O(1)
+
+# Iba pang useful methods
+d = deque([1, 2, 3])
+d.appendleft(0)       # O(1) — magdagdag sa kaliwa
+d.append(4)           # O(1) — magdagdag sa kanan
+d.pop()               # O(1) — tanggalin sa kanan
+d.popleft()           # O(1) — tanggalin sa kaliwa
+print(d)              # deque([1, 2, 3])</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Para sa stack, gamitin ang list (append/pop). Para sa queue, gamitin ang deque (append/popleft). Sa ganitong paraan, O(1) lahat ng operations."
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang stack ay sumusunod sa anong principle?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> LIFO (Last-In, First-Out)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> FIFO (First-In, First-Out)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> LILO (Last-In, Last-Out)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang method na ginagamit para mag-alis ng element sa queue?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> push()</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> dequeue() o popleft()</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> pop() mula sa dulo</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Alin sa mga sumusunod ang real-world application ng stack?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Printer queue</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Pila sa jeep</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Undo button sa text editor</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Palindrome Checker using Stack</h3>
+        <p>Gumamit ng stack para i-check kung ang isang string ay palindrome (pareho kung babasahin pabalik o paharap).</p>
+        <ul>
+          <li>I-push ang bawat character ng string sa stack</li>
+          <li>I-pop ang bawat character at i-compare sa original string (simula sa unahan)</li>
+          <li>Kung magkapareho lahat, palindrome ito</li>
+          <li>Test sa "racecar", "level", at "hello"</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>stack</strong> ay LIFO — push at pop sa dulo, O(1) gamit ang list</li>
+        <li>Ang <strong>queue</strong> ay FIFO — enqueue sa dulo, dequeue sa simula</li>
+        <li>Gamitin ang <strong>deque</strong> para sa efficient queue operations (O(1) sa both ends)</li>
+        <li>Applications: undo (stack), printer queue (queue), call stack (stack), BFS (queue)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.python.org/3/tutorial/datastructures.html#using-lists-as-stacks" target="_blank">Python Docs: Using Lists as Stacks</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

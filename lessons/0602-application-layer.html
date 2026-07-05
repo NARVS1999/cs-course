@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0602: Application Layer</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Application Layer</h1>
+      <p><em>Application layer ang kausap ng user — browser, email client.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang application layer protocols at client-server architecture.
+      </div>
+
+      <h2>Application Layer</h2>
+      <p>Ito ang layer na pinakamalapit sa user. Dito nakatira ang mga application na ginagamit natin araw-araw — web browsers, email clients, file transfer apps. Ang protocols sa layer na ito ay nagdedefine kung paano nag-uusap ang mga applications sa iba't ibang devices.</p>
+
+      <h2>HTTP / HTTPS</h2>
+      <p>Ang HTTP (HyperText Transfer Protocol) ay ang protocol ng web. Request-response siya — nag-send ang client ng request, at nag-reply ang server ng response. Ang HTTPS ay HTTP + SSL/TLS for encryption.</p>
+      <pre><code># HTTP Methods
+# GET     -> kumuha ng resource (e.g., webpage)
+# POST    -> mag-submit ng data (e.g., form)
+# PUT     -> mag-update ng resource
+# DELETE  -> mag-delete ng resource
+
+# Status Codes
+# 200 OK             -> successful request
+# 404 Not Found      -> hindi mahanap ang resource
+# 500 Internal Error -> may problem sa server</code></pre>
+
+      <h2>DNS — Domain Name System</h2>
+      <p>Ang DNS ang "phonebook ng internet". Nagte-translate ito ng domain names (tulad ng google.com) sa IP addresses (tulad ng 142.250.190.46). Hierarchical ang structure — root servers, TLD servers (.com, .org), at authoritative name servers.</p>
+      <pre><code># Simple DNS resolution
+# 1. Browser asks: "what is the IP of google.com?"
+# 2. Local DNS cache -> ISP's DNS server -> root -> TLD -> authoritative
+# 3. Returns IP: 142.250.190.46</code></pre>
+
+      <h2>SMTP / POP3 / IMAP</h2>
+      <p><strong>SMTP (Simple Mail Transfer Protocol)</strong> — ginagamit para magpadala ng email. <strong>POP3 (Post Office Protocol v3)</strong> — mag-download ng email mula server papuntang local device. <strong>IMAP (Internet Message Access Protocol)</strong> — katulad ng POP3 pero ini-keep ang messages sa server, kaya accessible sa kahit anong device.</p>
+
+      <h2>Client-Server vs Peer-to-Peer</h2>
+      <p>Sa <strong>Client-Server</strong>, ang server ang nagpo-provide ng service at ang client ang gumagamit. Centralized ito — isang server, maraming clients. Halimbawa: web browsing. Sa <strong>Peer-to-Peer (P2P)</strong>, walang central server — bawat node ay parehong client at server. Halimbawa: BitTorrent, blockchain.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin mong pumunta ka sa restaurant. Ikaw ang client, ang kitchen ang server. Mag-o-order ka (request) at magde-deliver sila ng pagkain (response). Ang menu ay parang protocol — agreed format ng communication.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag kang mag-send ng sensitive data sa plain HTTP. Always use HTTPS, lalo na sa forms at login pages. Tingnan ang 🔒 icon sa browser.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ibig sabihin ng HTTP status 404?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> OK</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Not found</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Server error</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ginagawa ng DNS?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> IP to MAC translation</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Domain name to IP translation</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Port to IP translation</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Para saan ang SMTP protocol?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Web browsing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Email sending</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> File transfer</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Fetch a Webpage with Python Requests</h3>
+        <p>Gamitin ang <code>requests</code> module para kumuha ng webpage at i-print ang status code at headers.</p>
+        <pre><code>import requests
+
+response = requests.get("https://example.com")
+print(f"Status Code: {response.status_code}")
+print(f"Headers: {dict(response.headers)}")
+print(f"Content (first 200 chars): {response.text[:200]}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Application layer — pinakamalapit sa user, nagdedefine ng communication ng apps</li>
+        <li>HTTP/HTTPS — request-response protocol para sa web</li>
+        <li>DNS — nagte-translate ng domain names to IP addresses</li>
+        <li>SMTP — send email; POP3/IMAP — receive email</li>
+        <li>Client-Server (centralized) vs Peer-to-Peer (decentralized)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://realpython.com/python-requests/" target="_blank">Real Python: Python Requests</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

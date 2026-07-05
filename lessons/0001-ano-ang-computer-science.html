@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0001: Ano ang Computer Science?</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Ano ang Computer Science?</h1>
+      <p><em>Ang simula ng lahat — kung ano ba talaga ang Computer Science at bakit ito mahalaga.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan kung ano ang Computer Science, paano ito naiiba sa ibang tech fields, at ano-ano ang mga branches nito.
+      </div>
+
+      <h2>Hindi Lang Coding ang CS</h2>
+      <p>Madalas, akala ng marami, ang Computer Science ay tungkol lang sa pag-co-code. Pero hindi lang 'yun — ito ay ang <strong>siyentipikong pag-aaral ng computation</strong>: kung paano mag-process ng impormasyon, mag-solve ng problems, at mag-automate ng tasks gamit ang algorithms.</p>
+
+      <p>Ang CS ay may apat na pangunahing <strong>pillars</strong>:</p>
+      <ul>
+        <li><strong>Theory</strong> — mathematical foundations (automata, complexity, cryptography)</li>
+        <li><strong>Systems</strong> — hardware, OS, networks, databases</li>
+        <li><strong>Applications</strong> — AI, graphics, software engineering</li>
+        <li><strong>Programming</strong> — ang tool na ginagamit para i-implement ang lahat</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "CS ang pundasyon kung bakit may apps, websites, AI, at kung paano gumagana ang computer sa pinakamalalim na level."
+      </div>
+
+      <h2>CS vs IT vs Software Engineering vs ICT</h2>
+      <p>Madaling malito sa apat na 'to. Ganito sila magkaiba:</p>
+
+      <table>
+        <tr>
+          <th>Field</th>
+          <th>Focus</th>
+          <th>Halimbawa</th>
+        </tr>
+        <tr>
+          <td><strong>CS</strong></td>
+          <td>Theory + computation + algorithms</td>
+          <td>Paano gawing efficient ang search algorithm</td>
+        </tr>
+        <tr>
+          <td><strong>IT</strong></td>
+          <td>Applying technology sa real-world</td>
+          <td>Pag-setup ng network at server ng isang company</td>
+        </tr>
+        <tr>
+          <td><strong>SE</strong></td>
+          <td>Building large-scale software systems</td>
+          <td>Pag-develop ng mobile app gamit ang Agile methodology</td>
+        </tr>
+        <tr>
+          <td><strong>ICT</strong></td>
+          <td>Communication technologies</td>
+          <td>Telecommunications, hardware support, web basics</td>
+        </tr>
+      </table>
+
+      <p>Sa simpleng analogy: CS ang nag-i-invent ng bagong recipe, IT ang nagse-serve ng pagkain, SE ang nagtatayo ng restaurant, at ICT ang nag-i-install ng kitchen equipment.</p>
+
+      <h2>Branches ng Computer Science</h2>
+      <p>Ang CS ay malawak. Narito ang mga major branches:</p>
+      <ul>
+        <li><strong>Data Structures & Algorithms</strong> — puso ng CS, efficient problem-solving</li>
+        <li><strong>Computer Architecture</strong> — paano gumagana ang hardware</li>
+        <li><strong>Operating Systems</strong> — nagma-manage ng resources</li>
+        <li><strong>Database Systems</strong> — pag-store at pag-query ng data</li>
+        <li><strong>Computer Networks</strong> — communication sa pagitan ng computers</li>
+        <li><strong>Software Engineering</strong> — paggawa ng malalaking software systems</li>
+        <li><strong>Artificial Intelligence & Machine Learning</strong> — matalinong systems</li>
+        <li><strong>Theory of Computation</strong> — limits ng kung ano ang pwedeng i-compute</li>
+      </ul>
+
+      <h2>Bakit Mahalaga ang CS?</h2>
+      <p>Nasa CS ang pundasyon ng halos lahat ng modernong technology:</p>
+      <ul>
+        <li>Google search ay gumagamit ng <strong>algorithms</strong> para mahanap ang tamang resulta sa milliseconds</li>
+        <li>Facebook / TikTok ay gumagamit ng <strong>data structures</strong> para i-organize ang posts ng bilyong users</li>
+        <li>GPS navigation ay gumagamit ng <strong>graph algorithms</strong> para mahanap ang shortest path</li>
+        <li>ChatGPT ay gumagamit ng <strong>neural networks</strong> para maintindihan at gumawa ng text</li>
+      </ul>
+
+      <p>Sa madaling salita: <strong>kung gusto mong maintindihan kung paano gumagana ang technology sa mundo ngayon, kailangan mong pag-aralan ang CS.</strong></p>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang pangunahing pagkakaiba ng CS sa IT?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> CS ay tungkol sa pag-aaral ng computation at algorithms; IT ay tungkol sa pag-apply ng technology</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Pareho lang sila</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> CS ay tungkol sa hardware; IT ay tungkol sa software</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Alin sa mga sumusunod ang HINDI branch ng Computer Science?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Data Structures & Algorithms</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Graphic Design</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Operating Systems</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Bakit mahalaga ang CS kahit hindi ka magiging programmer?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Dahil required sa lahat ng trabaho</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Dahil tinuturo nito ang computational thinking na applicable sa maraming problema</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Hindi naman mahalaga</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang CS ay ang pag-aaral ng <strong>computation</strong> — hindi lang coding</li>
+        <li>CS &ne; IT &ne; Software Engineering &ne; ICT — iba-iba ang focus</li>
+        <li>May maraming branches ang CS: algorithms, architecture, OS, networks, AI, at marami pa</li>
+        <li>Ang CS ang pundasyon ng modernong technology</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Kung may hindi malinaw, pwedeng magtanong sa akin anytime. Ang susunod nating lesson ay tungkol sa <a href="0002-computational-thinking.html">Computational Thinking</a>!
+        <br><br>
+        <strong>Recommended na panoorin:</strong> <a href="https://www.youtube.com/playlist?list=PL8dPuuaLjXtNlUrzyH5r6jN9ulIgZBpdo" target="_blank">Crash Course Computer Science</a> — Episode 1 para sa visual overview.
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

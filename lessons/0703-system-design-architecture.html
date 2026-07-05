@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0703: System Design & Architecture</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>System Design & Architecture</h1>
+      <p><em>Ang architecture ay blueprint — layout ng components at paano sila nag-uusap.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang architectural patterns at design principles.
+      </div>
+
+      <h2>Architectural Patterns</h2>
+      <p>Ang architectural pattern ay isang reusable solution sa common system design problems. Mga examples:</p>
+      <ul>
+        <li><strong>Layered (n-tier)</strong> — pinaghihiwalay ang concerns (presentation, business logic, data access). Halimbawa: MVC (Model-View-Controller).</li>
+        <li><strong>Client-Server</strong> — frontend (client) at backend (server) na nag-uusap via API. Pwedeng REST o GraphQL.</li>
+        <li><strong>Microservices</strong> — maliliit na independent services na nagta-trabaho nang magkakahiwalay. Bawat service may kanya-kanyang database.</li>
+        <li><strong>Event-Driven</strong> — components ay nagpu-publish at nagse-subscribe sa events. Loose coupling. Ginagamit sa real-time systems.</li>
+      </ul>
+
+      <h2>UML Diagrams</h2>
+      <p>Ang Unified Modeling Language (UML) ay standard notation para mag-visualize ng system design.</p>
+      <ul>
+        <li><strong>Class Diagram</strong> — nagpapakita ng classes, attributes, methods, at relationships (inheritance, association, composition).</li>
+        <li><strong>Sequence Diagram</strong> — nagpapakita ng interactions ng objects over time. Sequence ng messages.</li>
+      </ul>
+      <pre><code># Class Diagram (text representation)
+# +------------------------+
+# |       Book             |
+# +------------------------+
+# | - title: string        |
+# | - author: string       |
+# | - isbn: string         |
+# | - available: bool      |
+# +------------------------+
+# | + borrow(): bool       |
+# | + return(): void       |
+# +------------------------+
+#           ^
+#           | inherits
+# +------------------------+
+# |    EBook extends Book  |
+# +------------------------+
+# | - fileSize: float      |
+# | - format: string       |
+# +------------------------+</code></pre>
+
+      <h2>Design Principles: SOLID</h2>
+      <ul>
+        <li><strong>S — Single Responsibility</strong>: isang class, isang reason to change lang</li>
+        <li><strong>O — Open/Closed</strong>: open for extension, closed for modification</li>
+        <li><strong>L — Liskov Substitution</strong>: subclass ay pwedeng palitan ang parent class</li>
+        <li><strong>I — Interface Segregation</strong>: mas maraming specific interfaces, kesa iisang general</li>
+        <li><strong>D — Dependency Inversion</strong>: depend sa abstractions, hindi sa concretions</li>
+      </ul>
+      <p>Dagdag pa: <strong>DRY</strong> (Don't Repeat Yourself) at <strong>KISS</strong> (Keep It Simple, Stupid).</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang architecture parang blueprint ng bahay. Bago ka magsimulang mag-hammer at mag-semento, dapat alam mo na kung saan ang kusina, CR, at mga kwarto. Kung hindi, magulo at magastos ang resulta.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag mag-over-engineer! Hindi kailangan ng microservices kung maliit lang ang project mo. Simulan sa simplest thing na gumagana, saka mo i-refactor kung kailangan na. Yung KISS principle.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang microservices?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Single large application</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Small independent services</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> No services at all</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng Single Responsibility Principle?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> One class, one reason to change</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> One class does everything</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> No inheritance allowed</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ibig sabihin ng DRY?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Don't run yet</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Don't repeat yourself</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Delete rarely used</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Class Diagram para sa Library System</h3>
+        <p>Gumamit ng Python classes para kumatawan sa isang library system. Ipakita ang inheritance at association.</p>
+        <pre><code>class Book:
+    def __init__(self, title, author, isbn):
+        self.title = title
+        self.author = author
+        self.isbn = isbn
+        self.available = True
+
+    def borrow(self):
+        if self.available:
+            self.available = False
+            return True
+        return False
+
+    def return_book(self):
+        self.available = True
+
+class EBook(Book):
+    def __init__(self, title, author, isbn, file_size, fmt):
+        super().__init__(title, author, isbn)
+        self.file_size = file_size
+        self.format = fmt
+
+class Member:
+    def __init__(self, name, member_id):
+        self.name = name
+        self.member_id = member_id
+        self.borrowed_books = []
+
+    def borrow_book(self, book):
+        if book.borrow():
+            self.borrowed_books.append(book)
+            print(f"{self.name} borrowed '{book.title}'")
+        else:
+            print(f"'{book.title}' is not available")
+
+# Test
+book1 = Book("1984", "George Orwell", "12345")
+ebook1 = EBook("Python 101", "John Doe", "67890", 2.5, "PDF")
+member = Member("Alice", "M001")
+member.borrow_book(book1)
+member.borrow_book(ebook1)</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Architectural patterns: layered, client-server, microservices, event-driven</li>
+        <li>UML diagrams: class diagram (structure), sequence diagram (interactions)</li>
+        <li>SOLID principles — guide sa paggawa ng maintainable code</li>
+        <li>DRY at KISS — huwag ulitin ang sarili, gawing simple</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/software-engineering-architectural-design/" target="_blank">GeeksforGeeks: Architectural Design</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

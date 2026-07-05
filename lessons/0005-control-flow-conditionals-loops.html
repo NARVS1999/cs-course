@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0005: Control Flow — Conditionals & Loops</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Control Flow: Conditionals & Loops</h1>
+      <p><em>Pagdedesisyon at pag-uulit — ang dalawang pinaka-importanteng concept sa programming.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Matutunan kung paano gumawa ng mga desisyon sa code (if/elif/else) at kung paano umulit ng tasks (for/while loops).
+      </div>
+
+      <h2>Conditionals: Pagdedesisyon</h2>
+      <p>Sa totoong buhay, araw-araw tayo nagde-desisyon: "Kung umuulan, magdala ng payong. Kung hindi, huwag na." Ganito rin sa code — tinatawag itong <strong>conditional statements</strong>.</p>
+
+      <h3>if / elif / else</h3>
+      <pre><code>age = 18
+
+if age >= 18:
+    print("Pwede kang bumoto!")
+else:
+    print("Bata ka pa para bumoto.")</code></pre>
+
+      <p><strong>Importanteng tandaan:</strong></p>
+      <ul>
+        <li>Ang <code>if</code> sinusundan ng condition, tapos colon (<code>:</code>)</li>
+        <li>Ang body ng if ay naka-<strong>indent</strong> (4 spaces o 1 tab) — ito ang pinaka-importante sa Python syntax</li>
+        <li>Ang <code>elif</code> ay "else if" — pwedeng marami</li>
+        <li>Ang <code>else</code> ay default — kung walang condition na nag-match</li>
+      </ul>
+
+      <pre><code>grade = 85
+
+if grade >= 90:
+    print("A — Excellent!")
+elif grade >= 80:
+    print("B — Good job!")
+elif grade >= 70:
+    print("C — Okay lang")
+elif grade >= 60:
+    print("D — Kailangan ng improvement")
+else:
+    print("F — Bagsak. Try again.")</code></pre>
+
+      <div class="tip">
+        <strong>Taglish</strong>
+        "Ang <code>if</code> ay parang 'kung' — 'Kung ganito, gawin ito. Kung hindi, gawin ang iba.' Ang <code>elif</code> ay 'kung hindi man, kung ganito naman' — para sa multiple conditions."
+      </div>
+
+      <h2>Nested Conditionals</h2>
+      <p>Pwedeng maglagay ng if sa loob ng isa pang if:</p>
+      <pre><code>age = 20
+has_id = True
+
+if age >= 18:
+    if has_id:
+        print("Pwede pumasok!")
+    else:
+        print("Kailangan ng ID.")
+else:
+    print("Bawal pumasok — minor.")</code></pre>
+
+      <h2>Loops: Pag-uulit</h2>
+      <p>Kung gusto mong ulitin ang isang bagay nang maraming beses, gumamit ka ng <strong>loop</strong>.</p>
+
+      <h3>For Loop</h3>
+      <p>Ginagamit ang <code>for</code> loop kapag alam mo kung ilang beses uulitin, o kapag may listahan kang susundan:</p>
+
+      <pre><code># Ulitin ng 5 beses
+for i in range(5):
+    print(f"Ito ang iteration {i}")
+
+# Output:
+# Ito ang iteration 0
+# Ito ang iteration 1
+# Ito ang iteration 2
+# Ito ang iteration 3
+# Ito ang iteration 4</code></pre>
+
+      <p>Ang <code>range(5)</code> ay gumagawa ng sequence mula 0 hanggang 4 (5 numbers total).</p>
+
+      <pre><code># Pwede ring mag-specify ng start at end
+for i in range(1, 6):
+    print(i)  # 1, 2, 3, 4, 5
+
+# Pwede ring may step
+for i in range(0, 10, 2):
+    print(i)  # 0, 2, 4, 6, 8</code></pre>
+
+      <h3>While Loop</h3>
+      <p>Ginagamit ang <code>while</code> kapag gusto mong umulit <strong>hangga't totoo ang condition</strong>:</p>
+
+      <pre><code>count = 0
+while count < 5:
+    print(f"Count: {count}")
+    count += 1  # Important: wag kalimutan ito, kung hindi infinite loop!
+
+# Output:
+# Count: 0
+# Count: 1
+# Count: 2
+# Count: 3
+# Count: 4</code></pre>
+
+      <div class="warning">
+        <strong>Infinite Loop Warning!</strong>
+        Kapag gumamit ka ng <code>while</code> loop, siguraduhing may <strong>something na magbabago sa condition</strong> sa loob ng loop. Kung hindi, mag-i-infinite loop ang program mo at hinding-hindi titigil.
+      </div>
+
+      <h2>Break at Continue</h2>
+      <p>Dalawang special keywords para i-control ang loops:</p>
+
+      <ul>
+        <li><code>break</code> — agad na lumabas sa loop</li>
+        <li><code>continue</code> — laktawan ang current iteration at pumunta sa susunod</li>
+      </ul>
+
+      <pre><code># break example
+for i in range(10):
+    if i == 5:
+        break  # titigil kapag 5 na
+    print(i)  # Output: 0, 1, 2, 3, 4
+
+# continue example
+for i in range(5):
+    if i == 2:
+        continue  # laktawan ang 2
+    print(i)  # Output: 0, 1, 3, 4</code></pre>
+
+      <h2>Nested Loops</h2>
+      <p>Pwedeng maglagay ng loop sa loob ng loop:</p>
+      <pre><code>for i in range(3):
+    for j in range(2):
+        print(f"i={i}, j={j}")</code></pre>
+
+      <p>Ito ay magfa-factory-combination: para sa bawat i, lahat ng j ang ie-execute.</p>
+
+      <h2>Real-World Example: Number Guessing Game</h2>
+      <pre><code>import random
+
+secret = random.randint(1, 10)
+guess = None
+
+while guess != secret:
+    guess = int(input("Guess a number (1-10): "))
+    if guess < secret:
+        print("Masyadong mababa!")
+    elif guess > secret:
+        print("Masyadong mataas!")
+
+print("Tama! You got it!")</code></pre>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang output ng code na ito: <code>for i in range(3): print(i)</code>?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 1 2 3</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> 0 1 2</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> 0 1 2 3</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Anong keyword ang gagamitin para agad lumabas sa loop?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> stop</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> break</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> exit</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang mangyayari kung ang condition sa <code>while</code> loop ay palaging True?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Mag-e-error ang program</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Mag-i-infinite loop (hindi titigil)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Awtomatikong titigil pagkatapos ng 100 iterations</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Practice: Multiplication Table</h3>
+        <p>Gumawa ng program na nagpi-print ng multiplication table ng isang numero (1-10).</p>
+        <p>Example output para sa number 5:</p>
+        <pre><code>5 x 1 = 5
+5 x 2 = 10
+5 x 3 = 15
+...
+5 x 10 = 50</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li><code>if</code>/<code>elif</code>/<code>else</code> — para sa conditional execution</li>
+        <li><code>for</code> loop — umuulit sa isang sequence (range, list, etc.)</li>
+        <li><code>while</code> loop — umuulit hangga't totoo ang condition</li>
+        <li><code>break</code> — lumabas sa loop agad, <code>continue</code> — laktawan ang iteration</li>
+        <li>Indentation ang nagdi-determine kung ano ang nasa loob ng if/loop body</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Subukan mong gumawa ng sarili mong guessing game o counter program. Sa susunod: <a href="0006-functions-modular-programming.html">Functions & Modular Programming</a>!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.python.org/3/tutorial/controlflow.html" target="_blank">Python Official Tutorial — Control Flow</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

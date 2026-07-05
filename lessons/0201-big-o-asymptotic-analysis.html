@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0201: Big O Notation & Asymptotic Analysis</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Big O Notation & Asymptotic Analysis</h1>
+      <p><em>Gaano kabilis ang algorithm mo? Sukatin gamit ang Big O.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-analyze ang time at space complexity gamit ang Big O notation.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Why Complexity Matters</h2>
+      <p>Isipin mo may 1 million items kang data. Kung gumamit ka ng O(n) algorithm, mga 1 million steps lang ang kailangan. Pero kung O(n^2), 1 trillion steps — sobrang bagal! Dito pumapasok ang <strong>asymptotic analysis</strong>.</p>
+
+      <pre><code>import time
+
+n = 1000000
+
+# O(n) — sum of n numbers
+start = time.time()
+total = 0
+for i in range(n):
+    total += i
+end = time.time()
+print(f"O(n): {end - start:.4f} sec")
+
+# O(n^2) — nested loops (n=1000 lang para hindi masyadong matagal)
+n_small = 1000
+start = time.time()
+total = 0
+for i in range(n_small):
+    for j in range(n_small):
+        total += i + j
+end = time.time()
+print(f"O(n^2) with n=1000: {end - start:.4f} sec")</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Big O Classes</h2>
+      <p>Narito ang mga common Big O classes mula fastest hanggang slowest:</p>
+      <table>
+        <tr>
+          <th>Notation</th>
+          <th>Name</th>
+          <th>Example</th>
+          <th>n=1M steps</th>
+        </tr>
+        <tr>
+          <td>O(1)</td>
+          <td>Constant</td>
+          <td>Array access by index</td>
+          <td>1 step</td>
+        </tr>
+        <tr>
+          <td>O(log n)</td>
+          <td>Logarithmic</td>
+          <td>Binary search</td>
+          <td>~20 steps</td>
+        </tr>
+        <tr>
+          <td>O(n)</td>
+          <td>Linear</td>
+          <td>Linear search</td>
+          <td>1M steps</td>
+        </tr>
+        <tr>
+          <td>O(n log n)</td>
+          <td>Linearithmic</td>
+          <td>Merge sort</td>
+          <td>~20M steps</td>
+        </tr>
+        <tr>
+          <td>O(n^2)</td>
+          <td>Quadratic</td>
+          <td>Bubble sort</td>
+          <td>1 trillion steps</td>
+        </tr>
+        <tr>
+          <td>O(2^n)</td>
+          <td>Exponential</td>
+          <td>Fibonacci without memo</td>
+          <td>Impossible</td>
+        </tr>
+      </table>
+
+      <pre><code># O(1) — Constant
+def get_first(items):
+    return items[0]  # isang operation lang
+
+# O(log n) — Logarithmic
+def binary_search(arr, target):
+    left, right = 0, len(arr) - 1
+    while left <= right:
+        mid = (left + right) // 2
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1
+        else:
+            right = mid - 1
+    return -1
+
+# O(n) — Linear
+def linear_search(arr, target):
+    for i, val in enumerate(arr):
+        if val == target:
+            return i
+    return -1
+
+# O(n log n) — Linearithmic
+def merge_sort(arr):
+    if len(arr) <= 1:
+        return arr
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+    return merge(left, right)
+
+# O(n^2) — Quadratic
+def bubble_sort(arr):
+    n = len(arr)
+    for i in range(n):
+        for j in range(n - i - 1):
+            if arr[j] > arr[j + 1]:
+                arr[j], arr[j + 1] = arr[j + 1], arr[j]
+
+# O(2^n) — Exponential
+def fibonacci(n):
+    if n <= 1:
+        return n
+    return fibonacci(n - 1) + fibonacci(n - 2)</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Kapag pumipili ng algorithm, isipin ang input size. Kung maliit lang naman ang data (n < 100), kahit O(n^2) ay okay. Pero kung malaki, mag-invest sa mas efficient na algorithm."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Rules of Big O</h2>
+      <p>Dalawang importanteng rules sa pag-analyze ng Big O:</p>
+
+      <p><strong>1. Drop Constants</strong> — Hindi natin pinapansin ang constant factors. Ang O(2n) ay O(n) lang; ang O(100n) ay O(n) pa rin.</p>
+
+      <pre><code># Both are O(n) — kahit iba-iba ang constants
+def print_items(items):
+    for item in items:     # O(n)
+        print(item)
+
+def print_twice(items):
+    for item in items:     # O(2n) -> O(n)
+        print(item)
+    for item in items:     # dalawang loops pa rin
+        print(item)</code></pre>
+
+      <p><strong>2. Drop Non-Dominant Terms</strong> — Kapag may combination, ang pinakamalaki lang ang mahalaga.</p>
+
+      <pre><code># O(n^2 + n) -> O(n^2)
+def process(items):
+    for i in items:        # O(n^2)
+        for j in items:
+            print(i, j)
+    for i in items:        # O(n) — dominated ng O(n^2)
+        print(i)
+
+# O(n^2 + n^2) = O(2n^2) = O(n^2) — pareho lang
+def two_loops(items):
+    for i in items:
+        for j in items:
+            print(i, j)
+    for i in items:
+        for j in items:
+            print(i, j)</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Space Complexity</h2>
+      <p>Hindi lang time ang importante — pati <strong>memory</strong> (space complexity). Gaano karaming extra memory ang ginagamit ng algorithm?</p>
+
+      <pre><code># O(1) space — hindi lumalaki ang memory kahit lumaki ang input
+def sum_list(items):
+    total = 0              # isang variable lang
+    for item in items:
+        total += item
+    return total
+
+# O(n) space — gumagawa ng bagong list na kasing laki ng input
+def double_list(items):
+    result = []            # lumalaki ito habang lumalaki ang input
+    for item in items:
+        result.append(item * 2)
+    return result
+
+# O(n^2) space — 2D matrix
+def create_matrix(n):
+    matrix = [[0] * n for _ in range(n)]  # n x n = n^2 elements
+    return matrix</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        May trade-off minsan ang time at space. Halimbawa, ang memoization ay gumagamit ng extra memory (space) para mapabilis ang computation (time). Ito ay tinatawag na <strong>space-time tradeoff</strong>.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang itsura ng graph ng O(log n)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Tuwid na linya pataas</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Kurba na pataas pero pumapatag habang lumalaki ang n</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Steep curve na pabilis nang pabilis</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang O(n^2) ay nangangahulugang:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Linear ang paglaki</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Logarithmic ang paglaki</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Quadratic ang paglaki — bawat dagdag na n, dumadami nang husto ang steps</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Anong rule ang dapat sundin sa Big O: O(5n^2 + 10n + 100) = ?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> O(n^2) — drop constants at non-dominant terms</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> O(5n^2) — keep the constant</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> O(n^2 + n) — drop constant lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Big O Experiment</h3>
+        <p>Sumulat ng tatlong functions na may O(n), O(n^2), at O(log n) complexity. I-time ang mga ito gamit ang iba't ibang input sizes.</p>
+        <ul>
+          <li>I-implement ang <code>linear(n)</code>, <code>quadratic(n)</code>, at <code>logarithmic(n)</code> functions</li>
+          <li>Test sa n = 100, 1000, 10000, 100000 (kung kaya pa ng computer)</li>
+          <li>Gamitin ang <code>time</code> module para sukatin ang bawat run</li>
+          <li>I-print ang results sa table format at obserbahan ang paglaki</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>Big O</strong> ay sumusukat ng performance habang lumalaki ang input size (n)</li>
+        <li>Common classes (fast to slow): O(1), O(log n), O(n), O(n log n), O(n^2), O(2^n)</li>
+        <li><strong>Drop constants</strong> at <strong>drop non-dominant terms</strong> sa analysis</li>
+        <li>Ang <strong>space complexity</strong> ay sumusukat ng memory usage ng algorithm</li>
+        <li>May <strong>trade-off</strong> minsan ang time at space</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.bigocheatsheet.com/" target="_blank">Big O Cheat Sheet</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'c', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

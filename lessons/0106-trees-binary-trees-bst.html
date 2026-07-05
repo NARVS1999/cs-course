@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0106: Trees (Binary Trees & BST)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Trees (Binary Trees & BST)</h1>
+      <p><em>Parang nakaayos na family tree — mabilis maghanap kung balanced.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang tree terminology, traversal, at BST operations.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Tree Terminology</h2>
+      <p>Ang <strong>tree</strong> ay isang hierarchical data structure na binubuo ng <strong>nodes</strong> na konektado ng <strong>edges</strong>. Hindi tulad ng linked list na linear, ang tree ay may branching structure.</p>
+
+      <p>Mga importanteng terms:</p>
+      <ul>
+        <li><strong>Root</strong> — ang pinakataas na node, walang parent</li>
+        <li><strong>Parent</strong> — node na may direktang koneksyon sa isa pang node pababa</li>
+        <li><strong>Child</strong> — node na direktang konektado pababa mula sa parent</li>
+        <li><strong>Leaf</strong> — node na walang anak</li>
+        <li><strong>Subtree</strong> — isang node at lahat ng descendants nito</li>
+        <li><strong>Height</strong> — ang pinakamahabang path mula root papuntang leaf</li>
+        <li><strong>Depth</strong> — distance ng isang node mula sa root</li>
+      </ul>
+
+      <pre><code># Simple tree node
+class TreeNode:
+    def __init__(self, data):
+        self.data = data
+        self.children = []  # general tree: pwedeng maraming anak
+
+# Binary tree node — max 2 children
+class BinaryTreeNode:
+    def __init__(self, data):
+        self.data = data
+        self.left = None   # left child
+        self.right = None  # right child</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Binary Tree</h2>
+      <p>Ang <strong>binary tree</strong> ay isang tree kung saan ang bawat node ay may <strong>maximong dalawang anak</strong> — tinatawag na left child at right child.</p>
+
+      <pre><code># Manual na paggawa ng binary tree
+#       1
+#      / \
+#     2   3
+#    / \
+#   4   5
+
+root = BinaryTreeNode(1)
+root.left = BinaryTreeNode(2)
+root.right = BinaryTreeNode(3)
+root.left.left = BinaryTreeNode(4)
+root.left.right = BinaryTreeNode(5)</code></pre>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Binary Search Tree (BST)</h2>
+      <p>Ang <strong>Binary Search Tree (BST)</strong> ay isang binary tree na may special property:</p>
+      <p style="text-align:center;"><strong>Left subtree &lt; Root &lt; Right subtree</strong></p>
+      <p>Ibig sabihin: lahat ng nasa left side ay mas maliit sa root, at lahat ng nasa right side ay mas malaki. Ang property na ito ay dapat totoo para sa LAHAT ng nodes.</p>
+
+      <pre><code>class BST:
+    def __init__(self):
+        self.root = None
+
+    def insert(self, data):
+        """Insert ng bagong value sa BST."""
+        if not self.root:
+            self.root = BinaryTreeNode(data)
+        else:
+            self._insert_recursive(self.root, data)
+
+    def _insert_recursive(self, node, data):
+        if data < node.data:
+            if node.left:
+                self._insert_recursive(node.left, data)
+            else:
+                node.left = BinaryTreeNode(data)
+        elif data > node.data:
+            if node.right:
+                self._insert_recursive(node.right, data)
+            else:
+                node.right = BinaryTreeNode(data)
+        # Kung equal, huwag na (no duplicates)
+
+    def search(self, data):
+        """Return True kung may value sa BST."""
+        return self._search_recursive(self.root, data)
+
+    def _search_recursive(self, node, data):
+        if not node:
+            return False
+        if node.data == data:
+            return True
+        elif data < node.data:
+            return self._search_recursive(node.left, data)
+        else:
+            return self._search_recursive(node.right, data)
+
+# Test BST
+bst = BST()
+bst.insert(50)
+bst.insert(30)
+bst.insert(70)
+bst.insert(20)
+bst.insert(40)
+bst.insert(60)
+bst.insert(80)
+
+print(bst.search(40))  # True
+print(bst.search(90))  # False</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Ang BST ay parang binary search sa isang array — pumapasok ka sa left o right depende sa value na hinahanap mo. Kung balanced, O(log n) ang search."
+      </div>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Tree Traversals</h2>
+      <p>Ang <strong>traversal</strong> ay ang pagbisita sa bawat node ng tree. Tatlong common na paraan:</p>
+
+      <pre><code>class BST (continued):
+    def inorder(self):
+        """Inorder: Left -> Root -> Right
+        Nagbibigay ng sorted order sa BST."""
+        result = []
+        self._inorder(self.root, result)
+        return result
+
+    def _inorder(self, node, result):
+        if node:
+            self._inorder(node.left, result)
+            result.append(node.data)
+            self._inorder(node.right, result)
+
+    def preorder(self):
+        """Preorder: Root -> Left -> Right
+        Ginagamit para kopyahin ang tree."""
+        result = []
+        self._preorder(self.root, result)
+        return result
+
+    def _preorder(self, node, result):
+        if node:
+            result.append(node.data)
+            self._preorder(node.left, result)
+            self._preorder(node.right, result)
+
+    def postorder(self):
+        """Postorder: Left -> Right -> Root
+        Ginagamit para i-delete ang tree."""
+        result = []
+        self._postorder(self.root, result)
+        return result
+
+    def _postorder(self, node, result):
+        if node:
+            self._postorder(node.left, result)
+            self._postorder(node.right, result)
+            result.append(node.data)
+
+# Test traversals — using previous BST
+print("Inorder:", bst.inorder())     # [20, 30, 40, 50, 60, 70, 80]
+print("Preorder:", bst.preorder())   # [50, 30, 20, 40, 70, 60, 80]
+print("Postorder:", bst.postorder()) # [20, 40, 30, 60, 80, 70, 50]</code></pre>
+
+      <!-- ======== Section 5 ======== -->
+      <h2>BST Delete (Three Cases)</h2>
+      <p>Ang pag-delete sa BST ay may tatlong cases:</p>
+      <ol>
+        <li><strong>Leaf node</strong> — simpleng tanggalin</li>
+        <li><strong>Node na may isang anak</strong> — i-connect ang anak sa parent</li>
+        <li><strong>Node na may dalawang anak</strong> — hanapin ang inorder successor (smallest sa right subtree) at palitan</li>
+      </ol>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Kung hindi balanced ang BST (puro left o puro right ang insert), magiging O(n) ang operations parang linked list. Para diyan, may mga self-balancing trees tulad ng AVL o Red-Black trees.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang output ng inorder traversal sa BST?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Random order</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Sorted ascending order</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Reverse sorted order</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang root ng tree ay:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Ang pinakataas na node, walang parent</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Ang pinakamababang node</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Isang node na walang anak</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang time complexity ng search sa balanced BST?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> O(n)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> O(1)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> O(log n)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: BST Class</h3>
+        <p>I-implement ang isang BST class na may insert at inorder traversal methods.</p>
+        <ul>
+          <li>Gumawa ng <code>BST</code> class na may <code>insert(data)</code> method</li>
+          <li>Gumawa ng <code>inorder()</code> method na nagre-return ng sorted list</li>
+          <li>I-insert ang mga sumusunod na values: [45, 30, 60, 25, 35, 55, 70]</li>
+          <li>I-print ang inorder traversal para ma-verify na sorted ang output</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>tree</strong> ay hierarchical structure na may root, parent, child, at leaf nodes</li>
+        <li>Ang <strong>binary tree</strong> ay may maximum na dalawang anak per node</li>
+        <li>Ang <strong>BST</strong> ay may property: left < root < right para sa lahat ng nodes</li>
+        <li>Mga traversal: <strong>inorder</strong> (sorted), <strong>preorder</strong> (root-first), <strong>postorder</strong> (root-last)</li>
+        <li>Sa balanced BST, O(log n) ang search, insert, at delete</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/binary-search-tree-data-structure/" target="_blank">GeeksforGeeks: BST</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

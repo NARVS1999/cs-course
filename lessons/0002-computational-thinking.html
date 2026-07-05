@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0002: Computational Thinking</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Computational Thinking</h1>
+      <p><em>Paano mag-isip tulad ng isang computer scientist — kahit walang computer.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Matutunan ang apat na pillars ng computational thinking at mailapat ang mga ito sa real-world problems.
+      </div>
+
+      <h2>Ano ang Computational Thinking?</h2>
+      <p>Hindi mo kailangan ng computer para mag-computational thinking. Ito ay isang <strong>paraan ng pag-iisip</strong> na ginagamit ng computer scientists para i-solve ang mga problema. Ang apat na hakbang ay:</p>
+
+      <ol>
+        <li><strong>Decomposition</strong> — paghahati-hati ng malaking problema sa maliliit na bahagi</li>
+        <li><strong>Pattern Recognition</strong> — paghahanap ng pagkakatulad o pattern sa mga problema</li>
+        <li><strong>Abstraction</strong> — pagtuon sa importanteng impormasyon lang, at pag-ignore ng irrelevant details</li>
+        <li><strong>Algorithm Design</strong> — paggawa ng step-by-step na solusyon</li>
+      </ol>
+
+      <div class="tip">
+        <strong>Taglish</strong>
+        "Ang computational thinking ay parang pag-solve ng puzzle — hinati-hati mo muna, hinahanap mo ang pattern, tinitignan mo lang ang mahahalagang piraso, at sinusundan mo ang tamang steps para mabuo."
+      </div>
+
+      <h2>1. Decomposition (Paghati-hati)</h2>
+      <p>Ang malalaking problema ay nakaka-overwhelm. Ang solusyon: <strong>hatiin mo sa maliliit na bahagi</strong>.</p>
+
+      <p><strong>Example:</strong> "Gusto kong magluto ng adobo para sa 10 tao."</p>
+      <ul>
+        <li>Anong ingredients ang kailangan?</li>
+        <li>Anong cooking steps?</li>
+        <li>Anong tools ang kailangan?</li>
+        <li>Gaano katagal ang bawat step?</li>
+      </ul>
+
+      <p>Sa programming, decomposition ang dahilan kung bakit may functions at modules — hatiin ang code sa maliliit na manageable na piraso.</p>
+
+      <h2>2. Pattern Recognition (Pagkilala ng Pattern)</h2>
+      <p>Kapag marami kang problems, madalas may pagkakatulad sila. Kapag nakita mo ang pattern, pwedeng gamitin muli ang solusyon.</p>
+
+      <p><strong>Example:</strong> Kung marunong kang mag-solve ng "pila sa grocery" (queue), magagamit mo rin ang concept na 'yun sa: print queue sa computer, customer service tickets, o BFS algorithm.</p>
+
+      <h2>3. Abstraction (Pag-simplify)</h2>
+      <p>Hindi lahat ng detalye ay importante. Abstraction ay ang <strong>pag-tago ng complex details</strong> at pag-focus sa kung ano lang ang kailangan.</p>
+
+      <p><strong>Example:</strong> Kapag nagda-drive ka ng kotse, hindi mo kailangan malaman kung paano gumagana ang internal combustion engine — kailangan mo lang malaman kung paano gamitin ang manibela, gas pedal, at brake. <strong>Interface</strong> ang tawag sa simplified view na 'yun.</p>
+
+      <p>Sa CS, ang abstraction ay nasa lahat ng dako: operating system ay nag-a-abstact ng hardware, functions ay nag-a-abstact ng code, APIs ay nag-a-abstact ng services.</p>
+
+      <h2>4. Algorithm Design (Step-by-Step na Solusyon)</h2>
+      <p>Ang algorithm ay isang <strong>set ng instructions</strong> na sinusunod para makumpleto ang isang task. Dapat ito ay:</p>
+      <ul>
+        <li><strong>Tama</strong> — nagbibigay ng tamang output</li>
+        <li><strong>Efficient</strong> — hindi nag-aaksaya ng oras at resources</li>
+        <li><strong>Malinaw</strong> — pwedeng sundan ng iba</li>
+      </ul>
+
+      <p><strong>Example Algorithm — Paggawa ng kanin sa rice cooker:</strong></p>
+      <ol>
+        <li>Kumuha ng 2 cups ng bigas</li>
+        <li>Hugasan ang bigas (3 beses)</li>
+        <li>Ilagay sa rice cooker</li>
+        <li>Magdagdag ng 2 cups ng tubig</li>
+        <li>Isaksak ang rice cooker at pindutin ang "Cook"</li>
+        <li>Hintayin hanggang mag-switch sa "Warm"</li>
+      </ol>
+
+      <p>Tingnan mo — algorithm ang tawag diyan! Sa programming, susulatin natin ang mga steps na ito sa code para maintindihan ng computer.</p>
+
+      <h2>Real-World Example: Magplano ng Byahe</h2>
+      <p>Gamitin natin ang computational thinking sa isang simpleng problema: <strong>"Pumunta sa Mall of Asia (MOA) mula sa bahay mo."</strong></p>
+
+      <table>
+        <tr>
+          <th>Step</th>
+          <th>Thinking</th>
+        </tr>
+        <tr>
+          <td><strong>Decomposition</strong></td>
+          <td>Alamin ang route, pumili ng transport, mag-allocate ng time, mag- prepare ng pera at gamit</td>
+        </tr>
+        <tr>
+          <td><strong>Pattern Recognition</strong></td>
+          <td>Tuwing pupunta ng MOA, ganito rin ang process — minibus to EDSA, then MRT/MOA bus</td>
+        </tr>
+        <tr>
+          <td><strong>Abstraction</strong></td>
+          <td>Hindi mo kailangan malaman ang exact engine specs ng jeepney — kailangan mo lang malaman kung saan sasakay at bababa</td>
+        </tr>
+        <tr>
+          <td><strong>Algorithm</strong></td>
+          <td>1) Maglakad papuntang jeepney stop, 2) Sumakay ng jeep papuntang MRT, 3) Bumaba sa Taft, 4) Sumakay ng bus papuntang MOA</td>
+        </tr>
+      </table>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tawag sa paghahati-hati ng malaking problema sa maliliit na bahagi?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Decomposition</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Abstraction</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Algorithm Design</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Alin sa mga sumusunod ang pinaka-magandang halimbawa ng abstraction?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Alam mo ang lahat ng detalye ng computer</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Ginagamit mo ang steering wheel ng kotse nang hindi mo alam ang engine mechanics</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Sumusunod ka ng recipe step-by-step</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang tawag sa step-by-step na instructions para malutas ang isang problema?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Data Structure</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Algorithm</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Variable</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Mag-isip ng Isang Problema</h3>
+        <p>Pumili ng isang araw-araw na problema (e.g., "paano mag-impake ng bag pumasok sa school"). Isulat ang bawat step ng computational thinking:</p>
+        <ol>
+          <li>Decomposition — hatiin sa maliliit na tasks</li>
+          <li>Pattern Recognition — ano ang pagkakatulad nito sa ibang routine mo?</li>
+          <li>Abstraction — anong details ang pwedeng i-ignore?</li>
+          <li>Algorithm — isulat ang step-by-step instructions</li>
+        </ol>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Computational Thinking = Decomposition + Pattern Recognition + Abstraction + Algorithm Design</li>
+        <li>Hindi mo kailangan ng computer para gawin ito — applicable sa everyday life</li>
+        <li>Ito ang <strong>pundasyon</strong> kung paano mag-think ang isang computer scientist</li>
+        <li>Sa susunod na lesson, magse-setup na tayo ng Python environment at magsusulat ng unang code!</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Kung gusto mong mag-practice, isulat sa papel ang algorithm para sa isang routine mo araw-araw (pag-toothbrush, pagluluto ng itlog, etc.).
+        <br><br>
+        <strong>Recommended na basahin:</strong> <a href="https://www.cs.cmu.edu/~CompThink/resources/TheLinkWing.pdf" target="_blank">Computational Thinking (Wing, 2006)</a> — ang original paper ni Jeannette Wing na nagpasikat ng term.
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

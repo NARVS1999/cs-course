@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0205: Recursion & Backtracking</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Recursion & Backtracking</h1>
+      <p><em>Function na tumatawag sa sarili — parang Russian doll.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-deepen ang pag-intindi sa recursion at matutunan ang backtracking pattern.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Recursion Review</h2>
+      <p>Ang <strong>recursion</strong> ay kapag ang isang function ay tumatawag sa sarili nito. Bawat recursive function ay dapat may dalawang bahagi:</p>
+      <ul>
+        <li><strong>Base case</strong> — condition kung kailan titigil ang recursion</li>
+        <li><strong>Recursive case</strong> — ang tawag sa sarili, papunta sa base case</li>
+      </ul>
+
+      <p>Visualize ang <strong>call stack</strong>: kapag tumawag ang isang function ng isa pang function (kasama na ang sarili nito), ang current function ay naka-pause at naka-store sa call stack hanggang matapos ang tinawag na function.</p>
+
+      <pre><code># Anatomy ng recursion
+def factorial(n):
+    """Factorial: n! = n * (n-1) * ... * 1"""
+    # Base case
+    if n <= 1:
+        return 1
+    # Recursive case
+    return n * factorial(n - 1)
+
+# factorial(4) = 4 * factorial(3)
+#             = 4 * 3 * factorial(2)
+#             = 4 * 3 * 2 * factorial(1)
+#             = 4 * 3 * 2 * 1 = 24
+
+print(factorial(5))  # 120</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Classic Examples</h2>
+      <p><strong>Fibonacci</strong> — inefficient recursion (exponential) vs efficient:</p>
+      <pre><code># Inefficient Fibonacci — O(2^n)
+def fib_bad(n):
+    if n <= 1:
+        return n
+    return fib_bad(n - 1) + fib_bad(n - 2)
+
+# Ang problem: maraming重复 na computation
+# fib(5) = fib(4) + fib(3)
+# fib(4) = fib(3) + fib(2) — ulit na naman ang fib(3)!
+
+# Efficient Fibonacci — O(n) gamit memoization
+def fib_good(n, memo={}):
+    if n in memo:
+        return memo[n]
+    if n <= 1:
+        return n
+    memo[n] = fib_good(n - 1, memo) + fib_good(n - 2, memo)
+    return memo[n]
+
+print(fib_good(50))  # 12586269025 — mabilis lang!</code></pre>
+
+      <p><strong>Tower of Hanoi</strong> — classic recursion problem: ilipat ang disks mula A papuntang C gamit si B:</p>
+      <pre><code>def hanoi(n, source, target, auxiliary):
+    """Ilipat ang n disks mula source papuntang target."""
+    if n == 1:
+        print(f"Ilipat disk 1 mula {source} papuntang {target}")
+        return
+    hanoi(n - 1, source, auxiliary, target)
+    print(f"Ilipat disk {n} mula {source} papuntang {target}")
+    hanoi(n - 1, auxiliary, target, source)
+
+hanoi(3, "A", "C", "B")
+# Output ay solved in 7 moves = 2^3 - 1</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Tandaan: ang recursion ay hindi tungkol sa 'paano' kundi tungkol sa 'ano'. Focus sa base case at sa pagpapaliit ng problem hanggang maabot ang base case."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Backtracking</h2>
+      <p>Ang <strong>backtracking</strong> ay isang algorithmic technique para mag-solve ng problems sa pamamagitan ng pag-try ng lahat ng possibilities at pag-"backtrack" (bumalik) kapag may na-encounter na dead end.</p>
+
+      <p>Pattern:</p>
+      <ol>
+        <li>Gumawa ng choice</li>
+        <li>I-explore ang consequences</li>
+        <li>Kung successful, done</li>
+        <li>Kung hindi, i-undo ang choice (backtrack) at try another</li>
+      </ol>
+
+      <pre><code>def generate_permutations(items):
+    """Generate lahat ng permutations gamit ang backtracking."""
+    result = []
+
+    def backtrack(current, remaining):
+        # Base case: wala nang natitira
+        if not remaining:
+            result.append(current[:])  # kopya
+            return
+
+        for i, item in enumerate(remaining):
+            # Pumili
+            current.append(item)
+            # I-explore
+            backtrack(current, remaining[:i] + remaining[i+1:])
+            # Backtrack (i-undo)
+            current.pop()
+
+    backtrack([], items)
+    return result
+
+print(generate_permutations([1, 2, 3]))
+# [[1, 2, 3], [1, 3, 2], [2, 1, 3], [2, 3, 1], [3, 1, 2], [3, 2, 1]]</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>N-Queens Problem</h2>
+      <p>Ilagay ang N queens sa N x N board na hindi sila nag-aatake sa isa't isa. Walang dalawang queens na pwedeng nasa parehong row, column, o diagonal.</p>
+
+      <pre><code>def solve_n_queens(n):
+    """Solve N-Queens problem gamit ang backtracking."""
+    board = [["." for _ in range(n)] for _ in range(n)]
+    solutions = []
+
+    def is_safe(row, col):
+        # Check column
+        for i in range(row):
+            if board[i][col] == "Q":
+                return False
+        # Check diagonal (upper left)
+        for i, j in zip(range(row - 1, -1, -1),
+                        range(col - 1, -1, -1)):
+            if board[i][j] == "Q":
+                return False
+        # Check diagonal (upper right)
+        for i, j in zip(range(row - 1, -1, -1),
+                        range(col + 1, n)):
+            if board[i][j] == "Q":
+                return False
+        return True
+
+    def backtrack(row):
+        if row == n:
+            # Nakarating sa dulo — may solution!
+            solutions.append(["".join(row) for row in board])
+            return
+
+        for col in range(n):
+            if is_safe(row, col):
+                board[row][col] = "Q"  # Place queen
+                backtrack(row + 1)     # I-explore ang next row
+                board[row][col] = "."  # Backtrack
+
+    backtrack(0)
+    return solutions
+
+solutions = solve_n_queens(4)
+print(f"{len(solutions)} solutions found for 4-Queens:")
+for sol in solutions:
+    for row in sol:
+        print(row)
+    print()
+# . Q . .
+# . . . Q
+# Q . . .
+# . . Q .</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang backtracking ay <strong>exponential</strong> sa worst case. Halimbawa, ang N-Queens ay O(N!). Gamitin lang ito kung maliit ang search space o kung walang better na algorithm.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tawag sa condition na nagsasabi kung kailan titigil ang recursion?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Base case</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Recursive case</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Edge case</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ilang moves ang kailangan para sa Tower of Hanoi na may 3 disks?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 3 moves</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 7 moves (2^3 - 1)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 8 moves</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Para saan ginagamit ang backtracking?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Para mag-sort ng array</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Para mag-search sa sorted data</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Para mag-explore ng lahat ng possibilities at umurong kapag may dead end</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: N-Queens Solver</h3>
+        <p>I-solve ang N-Queens problem para sa N=4 gamit ang backtracking. I-print ang board.</p>
+        <ul>
+          <li>Gamitin ang code sa taas na <code>solve_n_queens(4)</code></li>
+          <li>I-print ang bawat solution (dapat dalawa para sa N=4)</li>
+          <li>Gamitin ang "Q" para sa queen at "." para sa empty cell</li>
+          <li>Subukan din para sa N=8 — ilan ang solutions?</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>recursion</strong> ay function na tumatawag sa sarili — kailangan ng base case at recursive case</li>
+        <li>Ang <strong>call stack</strong> ang nagma-manage ng recursive calls</li>
+        <li>Ang <strong>backtracking</strong> ay try-explore-undo pattern para sa constraint satisfaction problems</li>
+        <li>Ang <strong>N-Queens</strong> ay classic backtracking problem</li>
+        <li>Mag-ingat sa <strong>infinite recursion</strong> — walang base case o hindi umaabot sa base case</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/recursion/" target="_blank">GeeksforGeeks: Recursion</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

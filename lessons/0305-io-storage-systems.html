@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0305: I/O & Storage Systems</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>I/O & Storage Systems</h1>
+      <p><em>Paano nag-uusap ang computer sa labas na mundo.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang I/O subsystems at storage technologies.
+      </div>
+
+      <h2>I/O Buses</h2>
+      <p>Ang <strong>I/O bus</strong> ay ang data path sa pagitan ng CPU/RAM at ng mga peripheral devices. Ang <strong>PCIe (PCI Express)</strong> ang modern standard para sa internal devices (GPU, SSD, network cards) — serial, high-speed, point-to-point connection. Ang <strong>USB (Universal Serial Bus)</strong> naman ay para sa external devices — hot-pluggable, may iba't ibang versions (USB 2.0: 480 Mbps, USB 3.0: 5 Gbps, USB 3.2: 20 Gbps).</p>
+
+      <h2>Storage: HDD vs SSD</h2>
+      <p>Ang <strong>HDD (Hard Disk Drive)</strong> ay gumagamit ng spinning magnetic platters at moving read/write head. Ang performance ay apektado ng <strong>seek time</strong> (time para igalaw ang head sa tamang track) at <strong>rotational latency</strong> (time para umikot ang platter sa tamang sector). Typical: 5400–7200 RPM.</p>
+      <p>Ang <strong>SSD (Solid State Drive)</strong> ay gumagamit ng flash memory — walang moving parts, mas mabilis (10x+ faster than HDD), mas durable, pero mas mahal per GB. Ang SSDs ay may limited write cycles, pero modern SSDs ay may wear-leveling para pahabain ang buhay.</p>
+
+      <h2>RAID</h2>
+      <p>Ang <strong>RAID (Redundant Array of Independent Disks)</strong> ay pagsasama-sama ng multiple disks para sa performance at/o reliability:</p>
+      <ul>
+        <li><strong>RAID 0 (Striping)</strong> — data ay hinahati sa blocks at isinusulat sa multiple disks. Mas mabilis (parallel I/O), pero walang redundancy — kung masira ang isang disk, mawawala lahat.</li>
+        <li><strong>RAID 1 (Mirroring)</strong> — duplicate ang data sa dalawang disks. Mabagal sa write pero reliable at mabilis sa read.</li>
+        <li><strong>RAID 5 (Striping + Parity)</strong> — data + parity blocks distributed across 3+ disks. Pwedeng mawalan ng isang disk without data loss.</li>
+        <li><strong>RAID 10 (1+0)</strong> — combination ng mirroring at striping. Kailangan ng 4 disks.</li>
+      </ul>
+
+      <h2>Interrupts and DMA</h2>
+      <p>Ang <strong>interrupt</strong> ay signal mula sa device papunta sa CPU na nagsasabing "may kailangan ako ng attention." Halimbawa, kapag may keypress, nagti-trigger ng interrupt ang keyboard. Ang CPU ay nagsa-save ng current state at nagra-run ng interrupt handler (ISR).</p>
+      <p>Ang <strong>DMA (Direct Memory Access)</strong> ay controller na nagpapahintulot sa devices na mag-transfer ng data diretso sa RAM nang hindi dumadaan sa CPU. Ito ay important para sa high-bandwidth devices (disk, network, GPU) dahil hindi nabubusy ang CPU.</p>
+      <pre><code># Simulating interrupt handling
+class InterruptController:
+    def __init__(self):
+        self.handlers = {}
+
+    def register(self, irq_number, handler):
+        self.handlers[irq_number] = handler
+
+    def trigger(self, irq_number):
+        if irq_number in self.handlers:
+            print(f"Handling IRQ {irq_number}")
+            self.handlers[irq_number]()
+        else:
+            print(f"No handler for IRQ {irq_number}")
+
+def keyboard_handler():
+    print("Keyboard interrupt: reading key...")
+
+ctrl = InterruptController()
+ctrl.register(1, keyboard_handler)
+ctrl.trigger(1)  # Handling IRQ 1</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Sa RAID 0, mas mabilis ang read/write dahil ang data ay sabay-sabay na binabasa mula sa multiple disks. Perfect para sa gaming at video editing.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang RAID ay HINDI backup! Kung nadale ng ransomware, fire, o accidental deletion, hindi ka maililigtas ng RAID. Kailangan pa rin ng separate backup.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Bakit mas mabilis ang SSD kaysa sa HDD?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> walang moving parts</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> mas mabilis umikot</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> mas malaking cache</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng DMA?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Direct Memory Access</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Data Memory Allocation</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Dual Mode Access</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng RAID 1?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> striping</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> mirroring</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> parity</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Disk Scheduling Simulation</h3>
+        <p>Simulate disk scheduling algorithms (FCFS at SSTF) sa Python — calculate head movement.</p>
+        <ul>
+          <li>Implement fcfs(requests, start) — process requests in arrival order</li>
+          <li>Implement sstf(requests, start) — piliin ang closest request next</li>
+          <li>Compute total seek distance (head movement) for each algorithm</li>
+          <li>Compare performance for different request sequences</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>I/O buses: PCIe (internal high-speed), USB (external hot-pluggable)</li>
+        <li>HDD (mechanical, seek time + rotational latency) vs SSD (flash, faster, no moving parts)</li>
+        <li>RAID levels: 0 (striping), 1 (mirroring), 5 (parity), 10 (combination)</li>
+        <li>Interrupts (device signals CPU) at DMA (direct memory access, no CPU involvement)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/io-scheduling-in-operating-systems/" target="_blank">GeeksforGeeks — I/O Scheduling</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

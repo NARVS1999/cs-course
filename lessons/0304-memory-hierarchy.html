@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0304: Memory Hierarchy</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Memory Hierarchy</h1>
+      <p><em>Tradeoff ng bilis at kapasidad — mas mabilis, mas mahal.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang memory hierarchy mula registers hanggang secondary storage.
+      </div>
+
+      <h2>Memory Pyramid</h2>
+      <p>Ang memory ng computer ay naka-organize sa isang hierarchy batay sa bilis at laki:</p>
+      <ul>
+        <li><strong>Registers</strong> — nasa loob ng CPU, fastest (1 cycle), pinakamaliit (bytes)</li>
+        <li><strong>Cache L1/L2/L3</strong> — nasa loob o malapit sa CPU, very fast (few cycles), kilobytes to megabytes</li>
+        <li><strong>RAM (Main Memory)</strong> — nasa motherboard, fast (100s of cycles), gigabytes</li>
+        <li><strong>SSD/HDD (Secondary Storage)</strong> — nasa labas ng motherboard, slowest (millions of cycles), terabytes</li>
+      </ul>
+      <p>Ang principle: <strong>mas mabilis = mas mahal per byte = mas maliit</strong>. Ang layunin ay i-optimize ang cost-performance balance.</p>
+
+      <h2>Locality of Reference</h2>
+      <p>Dalawang uri ng locality:</p>
+      <ul>
+        <li><strong>Temporal Locality</strong> — kung ginamit mo ang data ngayon, malamang gagamitin mo ulit sa malapit na future (loops, variables)</li>
+        <li><strong>Spatial Locality</strong> — kung ginamit mo ang data sa address X, malamang gagamitin mo din ang data sa X+1, X+2 (arrays, sequential memory access)</li>
+      </ul>
+      <p>Ginagamit ng cache at memory systems ang locality para i-predict kung anong data ang kailangan next.</p>
+
+      <h2>Cache</h2>
+      <p>Ang <strong>cache</strong> ay maliit at mabilis na memory na nag-store ng frequently-used data mula sa RAM. Kapag humingi ng data ang CPU, tinitingnan muna ang cache:</p>
+      <ul>
+        <li><strong>Cache Hit</strong> — nasa cache ang data, mabilis ang access</li>
+        <li><strong>Cache Miss</strong> — wala sa cache, kailangan kunin mula sa RAM (mas matagal)</li>
+      </ul>
+      <p>May tatlong mapping techniques: <strong>direct-mapped</strong> (simple, isang location lang per block), <strong>fully associative</strong> (any block sa any location, flexible pero mahal), at <strong>set-associative</strong> (combination — groups of locations).</p>
+      <pre><code># Simple cache simulation
+class Cache:
+    def __init__(self, size=4):
+        self.size = size
+        self.data = {}
+        self.access_order = []
+
+    def read(self, address):
+        if address in self.data:
+            return f"HIT: {self.data[address]}"
+        else:
+            return "MISS"
+
+    def write(self, address, value):
+        if len(self.data) >= self.size:
+            oldest = self.access_order.pop(0)
+            del self.data[oldest]
+        self.data[address] = value
+        self.access_order.append(address)</code></pre>
+
+      <h2>Virtual Memory</h2>
+      <p>Ang <strong>virtual memory</strong> ay nagbibigay ng illusion na mas malaki ang RAM kaysa sa actual physical memory. Gumagamit ito ng <strong>paging</strong> — hinahati ang memory sa fixed-size blocks (pages). Ang <strong>page table</strong> ay nagma-map ng virtual pages sa physical frames. Kapag ang page ay wala sa RAM (page fault), kukunin ito mula sa disk (swap). Ang <strong>TLB (Translation Lookaside Buffer)</strong> ay cache para sa page table lookups.</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Kung ang program ay paulit-ulit na nag-a-access ng parehong data, makakatulong ang temporal locality para sa mas maraming cache hits.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang "thrashing" ay nangyayari kapag ang system ay masyadong maraming page faults — halos lahat ng oras ay ginugugol sa pag-swap ng pages sa halip na mag-execute ng program.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang pinakamabilis na uri ng memory?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> HDD</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> RAM</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> register</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng "cache miss"?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> natagpuan ang data sa cache</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> hindi natagpuan ang data sa cache</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> may error sa cache</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagamit ng virtual memory?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> RAM lang</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> RAM + disk</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> disk lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: LRU Cache Simulation</h3>
+        <p>Write a Python simulation of an LRU (Least Recently Used) cache with limited size and demonstrate cache hit/miss.</p>
+        <ul>
+          <li>Implement LRUCache class with get(key) and put(key, value)</li>
+          <li>Use an ordered dictionary or list to track access order</li>
+          <li>Evict the least recently used item when cache is full</li>
+          <li>Test with a sequence of reads to show hits and misses</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Memory pyramid: registers → L1/L2/L3 cache → RAM → SSD/HDD (fast to slow, small to large)</li>
+        <li>Temporal at Spatial Locality — principles na ginagamit ng cache para i-predict ang data access</li>
+        <li>Cache: hit (fast) vs miss (slow), na may iba't ibang mapping techniques</li>
+        <li>Virtual memory: paging, page table, TLB, at swapping sa disk</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/memory-hierarchy-design/" target="_blank">GeeksforGeeks — Memory Hierarchy Design</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'c', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

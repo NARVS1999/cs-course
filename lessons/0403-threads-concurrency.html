@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0403: Threads & Concurrency</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Threads & Concurrency</h1>
+      <p><em>Maraming thread sa iisang process — magbahagi ng resources.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang threads, concurrency problems, at synchronization.
+      </div>
+
+      <h2>Thread vs Process</h2>
+      <p>Ang <strong>thread</strong> ay isang lightweight unit ng execution sa loob ng isang process. Ang multiple threads sa iisang process ay <strong>nagbabahagi ng memory space</strong> (global variables, heap) pero may kanya-kanyang stack at registers. Dahil dito, ang threads ay mas mabilis i-create at i-context switch kaysa processes. Pero ang shared memory ay pwedeng magdulot ng <strong>race conditions</strong>.</p>
+      <pre><code>import threading
+import time
+
+def worker(name, count):
+    for i in range(count):
+        print(f"Thread {name}: {i}")
+        time.sleep(0.1)
+
+# Create threads
+t1 = threading.Thread(target=worker, args=("A", 3))
+t2 = threading.Thread(target=worker, args=("B", 3))
+
+t1.start()
+t2.start()
+t1.join()
+t2.join()
+print("Both threads done")</code></pre>
+
+      <h2>Race Conditions</h2>
+      <p>Ang <strong>race condition</strong> ay nangyayari kapag dalawa o higit pang threads ay sabay na nag-a-access at nagmo-modify ng shared data. Ang resulta ay depende sa timing ng execution — unpredictable at pwedeng mali. Ito ay isa sa pinakamahirap na bugs ayusin dahil hindi consistent ang paglitaw.</p>
+      <pre><code>import threading
+
+counter = 0
+
+def increment():
+    global counter
+    for _ in range(100000):
+        counter += 1  # Race condition here!
+
+threads = [threading.Thread(target=increment) for _ in range(5)]
+for t in threads: t.start()
+for t in threads: t.join()
+print(f"Expected: 500000, Got: {counter}")  # Wrong!</code></pre>
+
+      <h2>Critical Section</h2>
+      <p>Ang <strong>critical section</strong> ay ang bahagi ng code na nag-a-access ng shared resource. Dapat isang thread lang ang nasa critical section sa bawat oras. Ang requirements para sa magandang solution: <strong>Mutual Exclusion</strong> (isang thread lang), <strong>Progress</strong> (may pipiliin), at <strong>Bounded Waiting</strong> (walang indefinite delay).</p>
+
+      <h2>Synchronization Tools</h2>
+      <p>Mga tools para i-synchronize ang threads:</p>
+      <ul>
+        <li><strong>Lock (Mutex)</strong> — nagbibigay ng mutual exclusion. I-acquire bago pumasok sa critical section, i-release pagkatapos.</li>
+        <li><strong>Semaphore</strong> — mas general: counting semaphore (n permits) o binary semaphore (parang lock).</li>
+        <li><strong>Event</strong> — signal between threads: isang thread nagwa-wait, isa nagse-set.</li>
+      </ul>
+      <pre><code>import threading
+
+counter = 0
+lock = threading.Lock()
+
+def safe_increment():
+    global counter
+    for _ in range(100000):
+        with lock:  # Acquire lock
+            counter += 1  # Critical section (protected)
+
+threads = [threading.Thread(target=safe_increment) for _ in range(5)]
+for t in threads: t.start()
+for t in threads: t.join()
+print(f"Expected: 500000, Got: {counter}")  # Correct!</code></pre>
+
+      <h2>Deadlock</h2>
+      <p>Ang <strong>deadlock</strong> ay nangyayari kapag ang dalawang threads ay naghihintay sa isa't isa para mag-release ng lock. Halimbawa: Thread A holds Lock 1 at naghihintay ng Lock 2, habang Thread B holds Lock 2 at naghihintay ng Lock 1. Pareho silang mauubusan — walang mag-proceed. Conditions para sa deadlock: Mutual Exclusion, Hold & Wait, No Preemption, Circular Wait.</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Gamitin ang <code>with lock:</code> (context manager) sa Python — automatic na nagre-release ng lock kahit may exception.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Sa Python, ang <strong>GIL (Global Interpreter Lock)</strong> ay nagli-limit ng parallelism ng threads para sa CPU-bound tasks. Use multiprocessing para sa true parallelism.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang shared ng threads sa iisang process?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> memory</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> wala</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> CPU lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang dulot ng race condition?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> mas mabilis na programs</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> unpredictable na resulta</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> mas mabagal na execution</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng mutex?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> mutual exclusion</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> multi-execution</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> memory access</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Race Condition Demonstration</h3>
+        <p>Demonstrate race condition with threads (increment shared counter without lock), then fix with threading.Lock.</p>
+        <ul>
+          <li>Create 5 threads na nag-i-increment ng shared counter (100k each)</li>
+          <li>Run without lock — observe incorrect result</li>
+          <li>Add threading.Lock to protect the counter</li>
+          <li>Run with lock — observe correct result</li>
+          <li>Compare and explain the difference</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Thread = lightweight unit sa process, shares memory, mas mabilis i-create</li>
+        <li>Race condition = multiple threads accessing shared data simultaneously</li>
+        <li>Critical section = code region na dapat i-exclude sa concurrent access</li>
+        <li>Synchronization: Lock (mutex), Semaphore, Event</li>
+        <li>Deadlock = circular waiting ng threads na may locks</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://realpython.com/python-concurrency/" target="_blank">Real Python — Python Concurrency</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

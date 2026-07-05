@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0901: Intro to Artificial Intelligence</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Intro to Artificial Intelligence</h1>
+      <p><em>AI ay algorithm na gumagawa ng matalinong desisyon.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang AI concepts, search algorithms, at intelligent agents.
+      </div>
+
+      <h2>What is AI?</h2>
+      <p>Ang Artificial Intelligence ay ang simulation ng human intelligence sa machines. Dalawang types:</p>
+      <ul>
+        <li><strong>Weak AI (Narrow AI)</strong> — magaling sa specific task lang. Halimbawa: chess AI, Siri, ChatGPT. Ito ang karamihan ng AI ngayon.</li>
+        <li><strong>Strong AI (AGI)</strong> — general intelligence na kayang gawin ang kahit anong intellectual task ng tao. Wala pa ito ngayon.</li>
+      </ul>
+
+      <h2>Intelligent Agents</h2>
+      <p>Ang intelligent agent ay isang entity na <strong>perceives</strong> ang environment (through sensors) at <strong>acts</strong> (through actuators). Types:</p>
+      <ul>
+        <li><strong>Simple Reflex</strong> — kumikilos batay sa current percept lang (if-then rules)</li>
+        <li><strong>Goal-based</strong> — may goal na gusto maabot; nagpa-plano ng actions</li>
+        <li><strong>Utility-based</strong> — may "happiness" metric; pinipili ang action na may highest utility</li>
+      </ul>
+
+      <h2>Uninformed Search: BFS at DFS</h2>
+      <p><strong>BFS (Breadth-First Search)</strong> — gumagamit ng queue. Expand lahat ng nodes sa current level bago pumunta sa next. Complete at optimal kung same ang cost ng bawat step. Memory-heavy.</p>
+      <p><strong>DFS (Depth-First Search)</strong> — gumagamit ng stack. Mag-deep muna bago mag-backtrack. Hindi optimal at hindi complete (kung may cycles). Pero memory-efficient.</p>
+
+      <h2>Informed Search: A*</h2>
+      <p>Ang <strong>A*</strong> ay gumagamit ng evaluation function f(n) = g(n) + h(n). Ang g(n) ay actual cost from start, at h(n) ay heuristic — estimated cost to goal. Optimal kung admissible ang heuristic (hindi mag-o-overestimate).</p>
+      <pre><code># A* algorithm concept
+# f(n) = g(n) + h(n)
+# g(n) = actual distance from start to n
+# h(n) = estimated distance from n to goal (heuristic)
+# Example: Straight-line distance as heuristic for road map</code></pre>
+
+      <h2>Game Playing</h2>
+      <p><strong>Minimax</strong> — algorithm para sa 2-player adversarial games (tulad ng Tic-Tac-Toe). I-assume na parehong maglalaro ng perpektong moves. Ang maximizer ay si AI, ang minimizer ay kalaban. <strong>Alpha-Beta Pruning</strong> — optimization na pumuputol ng branches na hindi kailangan i-explore.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang search algorithms parang paghanap ng daan papuntang Mall of Asia. Ang BFS ay parang pagtingin sa lahat ng kanto sa area mo, tapos expand pa nang expand. Ang A* naman ay parang gamit ang Google Maps — alam mo na ang estimated distance, kaya hindi ka na dumadaan sa maling direksyon.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Hindi lahat ng AI ay machine learning. May symbolic AI (expert systems, logic-based) na walang ML. At hindi lahat ng ML ay deep learning. Hierarchy: AI > Machine Learning > Deep Learning.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang weak AI?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> General intelligence</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Specific task only</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Human-like</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Anong data structure ang ginagamit ng BFS?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Stack</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Queue</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Tree</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagamit ng A* bukod sa actual cost (g)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Only cost</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Cost + heuristic</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Only heuristic</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: A* Pathfinding sa Grid</h3>
+        <p>I-implement ang A* search para maghanap ng shortest path sa isang grid na may obstacles.</p>
+        <pre><code>import heapq
+
+def astar(grid, start, goal):
+    rows, cols = len(grid), len(grid[0])
+    def heuristic(a, b):
+        return abs(a[0] - b[0]) + abs(a[1] - b[1])
+
+    open_set = [(0, start)]
+    came_from = {}
+    g_score = {start: 0}
+    f_score = {start: heuristic(start, goal)}
+
+    while open_set:
+        _, current = heapq.heappop(open_set)
+        if current == goal:
+            path = []
+            while current in came_from:
+                path.append(current)
+                current = came_from[current]
+            path.append(start)
+            return path[::-1]
+
+        for dx, dy in [(0,1), (0,-1), (1,0), (-1,0)]:
+            nx, ny = current[0] + dx, current[1] + dy
+            neighbor = (nx, ny)
+            if 0 <= nx < rows and 0 <= ny < cols and grid[nx][ny] != 1:
+                tentative_g = g_score[current] + 1
+                if tentative_g < g_score.get(neighbor, float('inf')):
+                    came_from[neighbor] = current
+                    g_score[neighbor] = tentative_g
+                    f_score[neighbor] = tentative_g + heuristic(neighbor, goal)
+                    heapq.heappush(open_set, (f_score[neighbor], neighbor))
+    return None
+
+# Grid: 0 = open, 1 = obstacle
+grid = [
+    [0, 0, 0, 0, 1],
+    [0, 1, 1, 0, 1],
+    [0, 0, 0, 0, 0],
+    [0, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0]
+]
+path = astar(grid, (0, 0), (4, 4))
+print(f"Path found: {path}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>AI — simulating human intelligence; weak (specific) vs strong (general)</li>
+        <li>Intelligent agents — perceive environment, take actions</li>
+        <li>BFS (queue, complete) vs DFS (stack, not complete, memory efficient)</li>
+        <li>A* — f(n) = g(n) + h(n); optimal if heuristic is admissible</li>
+        <li>Minimax at alpha-beta pruning para sa game playing</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/introduction-artificial-intelligence/" target="_blank">GeeksforGeeks: Introduction to AI</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

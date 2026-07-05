@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0207: Graph Algorithms</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Graph Algorithms</h1>
+      <p><em>DFS parang spelunker, BFS parang ripples sa tubig.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-implement ang DFS at BFS, at maunawaan ang Dijkstra's algorithm.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Depth-First Search (DFS)</h2>
+      <p>Ang <strong>DFS</strong> ay nag-e-explore ng graph sa pamamagitan ng pagpunta ng "deep" hangga't maaari bago mag-backtrack. Parang spelunker (cave explorer) na sinusundan ang isang tunnel hanggang sa dulo bago bumalik.</p>
+
+      <p>Pwedeng i-implement ang DFS gamit ang <strong>stack</strong> (iterative) o <strong>recursion</strong>.</p>
+
+      <pre><code>from collections import deque
+
+# Graph sample (undirected)
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D", "E"],
+    "C": ["A", "F"],
+    "D": ["B"],
+    "E": ["B", "F"],
+    "F": ["C", "E"]
+}
+
+def dfs_recursive(graph, start):
+    """DFS traversal gamit ang recursion."""
+    visited = set()
+    result = []
+
+    def _dfs(v):
+        visited.add(v)
+        result.append(v)
+        for neighbor in graph[v]:
+            if neighbor not in visited:
+                _dfs(neighbor)
+
+    _dfs(start)
+    return result
+
+def dfs_iterative(graph, start):
+    """DFS traversal gamit ang stack."""
+    visited = set()
+    stack = [start]
+    result = []
+
+    while stack:
+        vertex = stack.pop()
+        if vertex not in visited:
+            visited.add(vertex)
+            result.append(vertex)
+            # I-push ang neighbors sa stack (reverse order para
+            # ma-simulate ang recursive behavior)
+            for neighbor in reversed(graph[vertex]):
+                if neighbor not in visited:
+                    stack.append(neighbor)
+
+    return result
+
+print("DFS Recursive:", dfs_recursive(graph, "A"))
+print("DFS Iterative:", dfs_iterative(graph, "A"))
+
+# Applications ng DFS:
+# - Cycle detection
+# - Topological sorting (directed acyclic graphs)
+# - Connected components
+# - Maze solving</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Breadth-First Search (BFS)</h2>
+      <p>Ang <strong>BFS</strong> ay nag-e-explore ng graph nang level by level — lahat ng neighbors, pagkatapos ay neighbors ng neighbors, at iba pa. Parang ripples sa tubig kapag naghulog ka ng bato.</p>
+
+      <p>Gumagamit ang BFS ng <strong>queue</strong> at natural na nagha-hanap ng <strong>shortest path</strong> sa unweighted graph.</p>
+
+      <pre><code>def bfs(graph, start):
+    """BFS traversal gamit ang queue."""
+    visited = set()
+    queue = deque([start])
+    visited.add(start)
+    result = []
+
+    while queue:
+        vertex = queue.popleft()
+        result.append(vertex)
+
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+
+    return result
+
+def bfs_shortest_path(graph, start, target):
+    """BFS para sa shortest path (unweighted graph)."""
+    visited = set()
+    queue = deque([[start]])  # queue ng paths
+    visited.add(start)
+
+    while queue:
+        path = queue.popleft()
+        vertex = path[-1]
+
+        if vertex == target:
+            return path
+
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                new_path = list(path)
+                new_path.append(neighbor)
+                queue.append(new_path)
+
+    return None  # Walang path
+
+print("BFS:", bfs(graph, "A"))
+path = bfs_shortest_path(graph, "A", "F")
+print(f"Shortest path A -> F: {path}")  # ['A', 'C', 'F']
+
+# Applications ng BFS:
+# - Shortest path sa unweighted graph
+# - Web crawling
+# - Social network (degree of separation)
+# - GPS navigation (simplified)</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Tandaan: DFS = stack (deep muna), BFS = queue (level by level). Kung shortest path sa unweighted graph, BFS ang gamit. Kung gusto mong i-explore ang buong graph, okay lang ang DFS."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Dijkstra's Algorithm</h2>
+      <p>Si <strong>Dijkstra's algorithm</strong> ay para sa pagha-hanap ng <strong>shortest path sa weighted graph</strong> (na may non-negative weights lang). Gumagamit ito ng <strong>priority queue (heap)</strong> para laging i-process ang may pinakamaliit na distance.</p>
+
+      <pre><code>import heapq
+
+def dijkstra(graph, start):
+    """
+    Dijkstra's algorithm — shortest path from start to all nodes.
+    Graph format: { vertex: [(neighbor, weight), ...] }
+    """
+    # Initialize distances
+    distances = {vertex: float('inf') for vertex in graph}
+    distances[start] = 0
+
+    # Priority queue: (distance, vertex)
+    pq = [(0, start)]
+    visited = set()
+
+    while pq:
+        current_dist, current = heapq.heappop(pq)
+
+        if current in visited:
+            continue
+        visited.add(current)
+
+        for neighbor, weight in graph[current]:
+            distance = current_dist + weight
+
+            if distance < distances[neighbor]:
+                distances[neighbor] = distance
+                heapq.heappush(pq, (distance, neighbor))
+
+    return distances
+
+# Weighted graph
+weighted_graph = {
+    "A": [("B", 4), ("C", 2)],
+    "B": [("A", 4), ("C", 1), ("D", 5)],
+    "C": [("A", 2), ("B", 1), ("D", 8)],
+    "D": [("B", 5), ("C", 8)]
+}
+
+distances = dijkstra(weighted_graph, "A")
+print(f"Distances from A: {distances}")
+# {'A': 0, 'B': 3, 'C': 2, 'D': 8}
+# Path: A -> C (2) -> B (1) = 3
+# Path: A -> C (2) -> D (8) = 10
+# Path: A -> B (4) -> D (5) = 9
+# Shortest: A -> B -> D = 9? Wait, A -> C -> B -> D?
+# A->C=2, C->B=1, B->D=5 = 8! Mas mabilis.</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Implementation with Adjacency List</h2>
+      <p>Masusing implementation ng graph class na may BFS at DFS methods:</p>
+      <pre><code>class Graph:
+    def __init__(self, directed=False):
+        self.graph = {}
+        self.directed = directed
+
+    def add_edge(self, u, v, weight=1):
+        if u not in self.graph:
+            self.graph[u] = []
+        if v not in self.graph:
+            self.graph[v] = []
+        self.graph[u].append((v, weight))
+        if not self.directed:
+            self.graph[v].append((u, weight))
+
+    def bfs(self, start):
+        visited = set()
+        queue = deque([start])
+        visited.add(start)
+        result = []
+        while queue:
+            v = queue.popleft()
+            result.append(v)
+            for neighbor, _ in self.graph.get(v, []):
+                if neighbor not in visited:
+                    visited.add(neighbor)
+                    queue.append(neighbor)
+        return result
+
+    def dfs(self, start):
+        visited = set()
+        result = []
+        def _dfs(v):
+            visited.add(v)
+            result.append(v)
+            for neighbor, _ in self.graph.get(v, []):
+                if neighbor not in visited:
+                    _dfs(neighbor)
+        _dfs(start)
+        return result
+
+# Test
+g = Graph()
+g.add_edge("A", "B")
+g.add_edge("A", "C")
+g.add_edge("B", "D")
+g.add_edge("C", "E")
+g.add_edge("D", "E")
+print("BFS:", g.bfs("A"))
+print("DFS:", g.dfs("A"))</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang Dijkstra's algorithm ay <strong>hindi gumagana</strong> sa graphs na may negative weights. Para diyan, gamitin ang <strong>Bellman-Ford algorithm</strong>. At kung may negative cycles, walang shortest path na valid.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong data structure ang ginagamit ng DFS (iterative)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Stack</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Queue</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Heap</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang hinahanap ng BFS sa unweighted graph?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Longest path</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Random path</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Shortest path (by number of edges)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Anong klaseng edge weights ang kailangan para gumana ang Dijkstra's algorithm?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Kahit anong weight</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Non-negative weights lang</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Negative weights lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: BFS Shortest Path</h3>
+        <p>I-implement ang BFS para hanapin ang shortest path sa isang unweighted graph.</p>
+        <ul>
+          <li>Gumawa ng graph ng cities (vertices) na konektado ng roads (edges)</li>
+          <li>I-implement ang BFS shortest path function</li>
+          <li>Hanapin ang shortest path mula "Manila" papuntang "Cebu"</li>
+          <li>I-print ang path at ang number of edges</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li><strong>DFS</strong> — gamit ang stack/recursion, nag-e-explore ng deep muna</li>
+        <li><strong>BFS</strong> — gamit ang queue, level by level, nagha-hanap ng shortest path sa unweighted graph</li>
+        <li><strong>Dijkstra's Algorithm</strong> — shortest path sa weighted graph with non-negative weights</li>
+        <li>Ang BFS ay O(V + E), ang DFS ay O(V + E), ang Dijkstra ay O((V + E) log V)</li>
+        <li>Applications: GPS, social networks, web crawling, network routing</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.redblobgames.com/pathfinding/a-star/introduction.html" target="_blank">Red Blob Games: Pathfinding</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'c', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

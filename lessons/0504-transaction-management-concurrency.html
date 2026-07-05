@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0504: Transaction Management & Concurrency</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Transaction Management & Concurrency</h1>
+      <p><em>ACID properties — para safe at consistent ang data.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang transactions at concurrency control.
+      </div>
+
+      <h2>Transaction</h2>
+      <p>Ang <strong>transaction</strong> ay isang grupo ng operations na itinuturing bilang isang logical unit of work. Halimbawa: mag-transfer ng pera mula sa Account A papunta sa Account B — ito ay dalawang operations (debit A, credit B) pero dapat iisa lang ang treatment. Either parehong mag-succeed, o parehong mag-fail.</p>
+      <pre><code># Simulating a transaction
+class BankAccount:
+    def __init__(self, balance=0):
+        self.balance = balance
+
+    def transfer(self, target, amount):
+        if self.balance >= amount:
+            self.balance -= amount
+            target.balance += amount
+            return True
+        return False
+
+# Without transaction safety
+a = BankAccount(100)
+b = BankAccount(0)
+a.transfer(b, 50)
+print(a.balance, b.balance)  # 50 50</code></pre>
+
+      <h2>ACID Properties</h2>
+      <ul>
+        <li><strong>Atomicity</strong> — all or nothing. Kung nag-crash ang system sa gitna ng transaction, i-rollback ang lahat ng changes.</li>
+        <li><strong>Consistency</strong> — ang transaction ay nagba-balance ng database mula sa isang valid state papunta sa isa pang valid state. Hindi nito-violate ang integrity constraints.</li>
+        <li><strong>Isolation</strong> — ang concurrent transactions ay hindi dapat maka-apekto sa isa't isa. Parang sunod-sunod silang nag-execute.</li>
+        <li><strong>Durability</strong> — once na na-commit ang transaction, ang changes ay permanent na kahit mag-crash ang system.</li>
+      </ul>
+
+      <h2>Concurrency Problems</h2>
+      <ul>
+        <li><strong>Lost Update</strong> — dalawang transactions nagbasa at nag-update ng same data, pero nawala ang update ng isa. (T1 reads x=10, T2 reads x=10, T1 writes x=20, T2 writes x=25 — nawala ang 20)</li>
+        <li><strong>Dirty Read</strong> — binabasa ng isang transaction ang data na na-update pero hindi pa na-commit ng ibang transaction. Kung nag-rollback ang pangalawa, ang binasa ay "dirty" data.</li>
+        <li><strong>Non-repeatable Read</strong> — binabasa ng isang transaction ang same row ng dalawang beses at magkaiba ang values dahil may ibang transaction na nag-update nito.</li>
+      </ul>
+      <pre><code># Simulating lost update
+import threading
+
+balance = 100
+
+def withdraw(amount):
+    global balance
+    # Read
+    current = balance
+    # Simulate delay
+    import time; time.sleep(0.1)
+    # Write
+    balance = current - amount
+
+t1 = threading.Thread(target=withdraw, args=(50,))
+t2 = threading.Thread(target=withdraw, args=(30,))
+t1.start(); t2.start()
+t1.join(); t2.join()
+print(f"Expected: 20, Got: {balance}")  # Lost update!</code></pre>
+
+      <h2>Two-Phase Locking (2PL)</h2>
+      <p>Ang <strong>2PL</strong> ay protocol para sa transactional locking. Dalawang phases:</p>
+      <ul>
+        <li><strong>Growing Phase</strong> — ang transaction ay nag-a-acquire ng locks, hindi pwedeng mag-release</li>
+        <li><strong>Shrinking Phase</strong> — ang transaction ay nagre-release ng locks, hindi pwedeng mag-acquire ng bago</li>
+      </ul>
+      <p>Ang <strong>Strict 2PL</strong> ay mas strict — lahat ng locks ay hawak hanggang sa matapos ang transaction (commit/rollback). Ito ang actual na ginagamit ng databases.</p>
+
+      <h2>Isolation Levels</h2>
+      <p>Ang SQL standard ay may apat na isolation levels (mula least to most strict):</p>
+      <ul>
+        <li><strong>Read Uncommitted</strong> — pwedeng magbasa ng uncommitted data (dirty read possible)</li>
+        <li><strong>Read Committed</strong> — dirty reads prevented, pero non-repeatable reads possible</li>
+        <li><strong>Repeatable Read</strong> — dirty at non-repeatable reads prevented, pero phantom reads possible</li>
+        <li><strong>Serializable</strong> — lahat ng concurrency problems prevented, pero pinakamabagal</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang default isolation level ng PostgreSQL ay Read Committed, at ng MySQL InnoDB ay Repeatable Read.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang mas mataas na isolation level ay nagbibigay ng mas maraming protection pero mas mabagal dahil sa increased locking.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ibig sabihin ng Atomicity?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> all or nothing</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> consistent</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> isolated</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang dirty read ay pagbabasa ng?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> committed data</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> uncommitted data</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> deleted data</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ilang phases ang 2PL?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> 1</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> 2</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> 3</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Transaction Conflict Simulation</h3>
+        <p>Simulate transaction conflict with Python threading — demonstrate lost update and fix with locking.</p>
+        <ul>
+          <li>Create a shared counter/balance variable</li>
+          <li>Run multiple threads na nagmo-modify nang walang lock (show lost update)</li>
+          <li>Add threading.Lock to simulate 2PL</li>
+          <li>Compare results with and without locking</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Transaction = group of operations treated as one unit</li>
+        <li>ACID: Atomicity, Consistency, Isolation, Durability</li>
+        <li>Concurrency problems: lost update, dirty read, non-repeatable read</li>
+        <li>2PL: growing phase (acquire locks) → shrinking phase (release locks)</li>
+        <li>Isolation levels: Read Uncommitted → Serializable (increasing protection, decreasing speed)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/transaction-management/" target="_blank">GeeksforGeeks — Transaction Management</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

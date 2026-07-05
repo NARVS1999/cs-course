@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CS Glossary</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+      <h1>CS Glossary of Terms</h1>
+      <p><em>Mabilisang reference ng mga importanteng termino sa Computer Science — patuloy na nadadagdagan.</em></p>
+
+      <h2>A</h2>
+      <dl>
+        <dt><strong>Abstract Data Type (ADT)</strong></dt>
+        <dd>Isang data type na defined ng behavior nito (operations) hindi ng implementation — e.g., Stack may push/pop.</dd>
+        <dt><strong>Abstraction</strong></dt>
+        <dd>Pagtatago ng complex details para simple lang ang interface na nakikita ng user.</dd>
+        <dt><strong>Algorithm</strong></dt>
+        <dd>Step-by-step na proseso para malutas ang isang problema.</dd>
+        <dt><strong>Array</strong></dt>
+        <dd>Collection ng elements na magkakasunod sa memory, accessible gamit ang index.</dd>
+        <dt><strong>ASCII</strong></dt>
+        <dd>American Standard Code for Information Interchange — 7-bit character encoding.</dd>
+      </dl>
+
+      <h2>B</h2>
+      <dl>
+        <dt><strong>Big O Notation</strong></dt>
+        <dd>Mathematical notation na naglalarawan ng upper bound ng time/space complexity ng algorithm.</dd>
+        <dt><strong>Binary</strong></dt>
+        <dd>Base-2 number system (0s at 1s) — ang pundasyon ng lahat ng computer data.</dd>
+        <dt><strong>Boolean</strong></dt>
+        <dd>Data type na may dalawang value: <code>True</code> o <code>False</code>.</dd>
+        <dt><strong>BFS (Breadth-First Search)</strong></dt>
+        <dd>Graph traversal na nag-e-explore ng neighbors bago mag-deepen.</dd>
+        <dt><strong>BST (Binary Search Tree)</strong></dt>
+        <dd>Tree structure kung saan left child < root < right child.</dd>
+      </dl>
+
+      <h2>C</h2>
+      <dl>
+        <dt><strong>CPU (Central Processing Unit)</strong></dt>
+        <dd>"Utak" ng computer — nag-fetch, decode, at execute ng instructions.</dd>
+        <dt><strong>Cache</strong></dt>
+        <dd>Maliit at mabilis na memory na nag-i-store ng frequently-used data.</dd>
+        <dt><strong>Compiler</strong></dt>
+        <dd>Program na nagko-convert ng high-level code to machine code nang sabay-sabay.</dd>
+        <dt><strong>Complexity</strong></dt>
+        <dd>Sukat ng resources (oras o memory) na kailangan ng algorithm.</dd>
+      </dl>
+
+      <h2>D</h2>
+      <dl>
+        <dt><strong>Data Structure</strong></dt>
+        <dd>Paraan ng pag-organize at pag-store ng data sa computer para magamit efficiently.</dd>
+        <dt><strong>DFS (Depth-First Search)</strong></dt>
+        <dd>Graph traversal na pumapasok nang malalim bago mag-backtrack.</dd>
+        <dt><strong>Dictionary (Python)</strong></dt>
+        <dd>Key-value data structure (hash table) — O(1) average lookup.</dd>
+        <dt><strong>DNS (Domain Name System)</strong></dt>
+        <dd>Nagsasalin ng domain names (e.g., google.com) sa IP addresses.</dd>
+        <dt><strong>Dynamic Programming</strong></dt>
+        <dd>Pag-solve ng problems sa pamamagitan ng pag-subdivide at pag-store ng subproblem results.</dd>
+      </dl>
+
+      <h2>E-F</h2>
+      <dl>
+        <dt><strong>Encapsulation</strong></dt>
+        <dd>Pagba-bandle ng data at methods na nag-o-operate sa data na iyon, at pag-restrict ng access.</dd>
+        <dt><strong>FIFO (First In, First Out)</strong></dt>
+        <dd>Queue principle — unang pumasok, unang lumabas.</dd>
+        <dt><strong>Function</strong></dt>
+        <dd>Reusable block ng code na may specific na task.</dd>
+      </dl>
+
+      <h2>G-H</h2>
+      <dl>
+        <dt><strong>Graph</strong></dt>
+        <dd>Collection ng nodes (vertices) at edges na nagko-connect sa kanila.</dd>
+        <dt><strong>Hash Table</strong></dt>
+        <dd>Data structure na gumagamit ng hash function para mag-map ng keys to values.</dd>
+        <dt><strong>Heap</strong></dt>
+        <dd>Complete binary tree kung saan ang parent ay mas malaki (max-heap) o mas maliit (min-heap) sa children.</dd>
+      </dl>
+
+      <h2>I-L</h2>
+      <dl>
+        <dt><strong>IDE (Integrated Development Environment)</strong></dt>
+        <dd>Software application na nagbibigay ng tools para sa pag-code (editor, debugger, terminal).</dd>
+        <dt><strong>IP Address</strong></dt>
+        <dd>Unique identifier ng device sa network.</dd>
+        <dt><strong>LIFO (Last In, First Out)</strong></dt>
+        <dd>Stack principle — huling pumasok, unang lumabas.</dd>
+        <dt><strong>Linked List</strong></dt>
+        <dd>Sequence ng nodes kung saan ang bawat node ay may data at pointer sa susunod na node.</dd>
+        <dt><strong>Loop</strong></dt>
+        <dd>Paulit-ulit na execution ng code block hangga't may kondisyong totoo.</dd>
+      </dl>
+
+      <h2>M-O</h2>
+      <dl>
+        <dt><strong>Memory (RAM)</strong></dt>
+        <dd>Random Access Memory — pansamantalang storage ng data na ginagamit ng CPU.</dd>
+        <dt><strong>Node</strong></dt>
+        <dd>Basic unit sa data structures tulad ng linked lists, trees, at graphs.</dd>
+        <dt><strong>O(1)</strong></dt>
+        <dd>Constant time — ang bilis ay hindi nagbabago kahit lumaki ang input.</dd>
+        <dt><strong>O(n)</strong></dt>
+        <dd>Linear time — proporsyonal ang oras sa laki ng input.</dd>
+        <dt><strong>O(n²)</strong></dt>
+        <dd>Quadratic time — parisukat ang pagtaas ng oras sa input.</dd>
+        <dt><strong>OS (Operating System)</strong></dt>
+        <dd>Software na nagma-manage ng hardware at nagbibigay ng services sa programs.</dd>
+      </dl>
+
+      <h2>P-R</h2>
+      <dl>
+        <dt><strong>Pointer</strong></dt>
+        <dd>Variable na nag-i-store ng memory address ng isa pang variable.</dd>
+        <dt><strong>Queue</strong></dt>
+        <dd>FIFO data structure — tulad ng pila sa counter.</dd>
+        <dt><strong>Recursion</strong></dt>
+        <dd>Kapag ang function ay tumatawag sa sarili nito hanggang sa maabot ang base case.</dd>
+        <dt><strong>Router</strong></dt>
+        <dd>Device na nagfo-forward ng data packets sa pagitan ng networks.</dd>
+      </dl>
+
+      <h2>S</h2>
+      <dl>
+        <dt><strong>Stack</strong></dt>
+        <dd>LIFO data structure — tulad ng stack ng pinggan.</dd>
+        <dt><strong>Syntax</strong></dt>
+        <dd>Set ng rules na nagdi-determine kung ano ang valid na structure sa isang programming language.</dd>
+      </dl>
+
+      <h2>T-Z</h2>
+      <dl>
+        <dt><strong>Tree</strong></dt>
+        <dd>Hierarchical data structure na may root at child nodes.</dd>
+        <dt><strong>UDP</strong></dt>
+        <dd>User Datagram Protocol — connectionless, mas mabilis pero hindi reliable.</dd>
+        <dt><strong>Variable</strong></dt>
+        <dd>Container na may pangalan para mag-hold ng value sa memory.</dd>
+      </dl>
+
+      <h2>Summary</h2>
+      <p>Ito ang mga pundamental na termino na gagamitin natin sa buong kurso. Balik-balikan mo ito kapag may nakalimutan ka!</p>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

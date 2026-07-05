@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0605: Link Layer & LANs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Link Layer & LANs</h1>
+      <p><em>Sa loob ng iisang network, MAC address ang gamit.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang Ethernet, MAC addresses, at link layer protocols.
+      </div>
+
+      <h2>Link Layer</h2>
+      <p>Ang link layer ang responsable para sa <strong>node-to-node communication</strong> sa loob ng iisang network. Tumatanggap ito ng packets mula sa network layer at ine-encapsulate ang mga ito sa frames. Kasama sa functions nito ang framing, addressing gamit ang MAC addresses, at error detection.</p>
+
+      <h2>MAC Addresses</h2>
+      <p>Ang MAC (Media Access Control) address ay 48 bits, unique sa bawat Network Interface Card (NIC). Sinusulat ito sa hex format: <code>00:1A:2B:3C:4D:5E</code>. Ang first 24 bits ay Organizationally Unique Identifier (OUI) — manufacturer ID, at ang last 24 bits ay device-specific.</p>
+
+      <h2>ARP — Address Resolution Protocol</h2>
+      <p>Ang ARP ang nagma-map ng IP address papuntang MAC address. Kapag gusto ng device na mag-send sa ibang device sa same LAN, magbo-broadcast ito: "Who has IP 192.168.1.5? Tell 192.168.1.2." Ang may-ari ng IP na yun ay magre-reply ng MAC address nito.</p>
+      <pre><code># ARP Request (Broadcast)
+# Sender MAC: 00:1A:2B:00:00:01
+# Sender IP:  192.168.1.2
+# Target IP:  192.168.1.5
+# Target MAC: 00:00:00:00:00:00 (unknown)
+
+# ARP Reply (Unicast)
+# Sender MAC: 00:1A:2B:00:00:02
+# Sender IP:  192.168.1.5
+# Target MAC: 00:1A:2B:00:00:01</code></pre>
+
+      <h2>Ethernet</h2>
+      <p>Ang Ethernet ang dominanteng LAN technology. Gumagamit ito ng <strong>CSMA/CD</strong> (Carrier Sense Multiple Access with Collision Detection): mag-sense muna kung may gumagamit ng wire, kung wala, mag-send. Kung may collision, maghintay ng random time bago mag-retry. Ang original na bilis ay 10 Mbps, ngayon hanggang 100 Gbps na.</p>
+
+      <h2>Switches</h2>
+      <p>Ang switch ay nagfo-forward ng frames batay sa <strong>MAC table</strong>. Kapag may dumating na frame, titingnan nito ang destination MAC at hahanapin sa MAC table kung saang port ito ipapadala. Kung wala, ifo-flood sa lahat ng ports (maliban sa source). Pwede rin ang <strong>VLANs</strong> para i-segment ang network — ihiwalay ang traffic ng iba't ibang departments.</p>
+
+      <h2>Wi-Fi (802.11)</h2>
+      <p>Ang Wi-Fi ay wireless LAN technology. Gumagamit ito ng <strong>CSMA/CA</strong> (Collision Avoidance) — hindi pwedeng mag-detect ng collision habang nagse-send (kasi wireless), kaya i-avoid na lang. May RTS/CTS (Request to Send / Clear to Send) mechanism para mabawasan ang collisions.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang MAC address parang student ID number mo — unique sa iyo at hindi nagbabago kahit saan ka pumunta. Ang IP address naman ay parang classroom assignment mo — nagbabago depende sa network na kinabibilangan mo.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag iconfuse ang MAC at IP addresses. MAC ay para sa local network (Layer 2), IP ay para sa internetwork (Layer 3). Kapag dumaan sa router, nagbabago ang MAC address pero hindi nagbabago ang IP address.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilang bits ang MAC address?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 32</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> 48</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> 128</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ginagawa ng ARP?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> IP to MAC resolution</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> MAC to IP resolution</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Domain to IP resolution</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagamit ng switch para mag-forward ng frames?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> IP table</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> MAC table</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Routing table</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Get Your MAC Address in Python</h3>
+        <p>Gamitin ang <code>uuid.getnode()</code> para makuha ang MAC address ng iyong machine at i-format ito bilang hex string.</p>
+        <pre><code>import uuid
+
+mac_int = uuid.getnode()
+mac_hex = hex(mac_int)[2:].zfill(12)
+mac_formatted = ':'.join(mac_hex[i:i+2] for i in range(0, 12, 2))
+
+print(f"MAC Address (int): {mac_int}")
+print(f"MAC Address (hex): {mac_formatted}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Link layer — node-to-node communication sa loob ng LAN</li>
+        <li>MAC address — 48-bit, unique per NIC, hex format</li>
+        <li>ARP — nagre-resolve ng IP to MAC address</li>
+        <li>Ethernet — dominant LAN tech, uses CSMA/CD</li>
+        <li>Switches — forward frames using MAC table; VLANs for segmentation</li>
+        <li>Wi-Fi (802.11) — wireless, uses CSMA/CA</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/ethernet-frame-format/" target="_blank">GeeksforGeeks: Ethernet Frame Format</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

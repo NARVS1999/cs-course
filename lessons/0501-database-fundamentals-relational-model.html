@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0501: Database Fundamentals & Relational Model</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Database Fundamentals & Relational Model</h1>
+      <p><em>Organized sa tables na may relasyon — parang multiple Excel sheets na linked.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang relational model at basic concepts.
+      </div>
+
+      <h2>DBMS</h2>
+      <p>Ang <strong>DBMS (Database Management System)</strong> ay software na nagma-manage ng databases. Ito ay nasa pagitan ng user applications at ng data. Ang advantages ng DBMS kaysa sa file-based storage: <strong>data independence</strong> (hindi affected ang apps sa changes sa storage), <strong>efficient access</strong> (indexing, optimization), <strong>concurrent access</strong> (multiple users), <strong>security</strong> (access control), at <strong>crash recovery</strong>.</p>
+
+      <h2>Relational Model</h2>
+      <p>Ang <strong>relational model</strong> ay inimbento ni Edgar Codd noong 1970. Ang data ay naka-organize sa <strong>tables (relations)</strong>. Ang bawat table ay may mga <strong>rows (tuples)</strong> at <strong>columns (attributes)</strong>. Ang bawat row ay kumakatawan sa isang entity o relationship, at ang bawat column ay isang attribute ng entity na iyon.</p>
+      <pre><code># Representing a relational table using Python
+students = [
+    {"id": 1, "name": "Ana", "course": "BSCS"},
+    {"id": 2, "name": "Ben", "course": "BSIT"},
+    {"id": 3, "name": "Cathy", "course": "BSCS"},
+]
+
+# Selection: filter rows
+def selection(table, predicate):
+    result = [row for row in table if predicate(row)]
+    return result
+
+cs_students = selection(students, lambda r: r["course"] == "BSCS")
+print("CS Students:", cs_students)
+
+# Projection: pick columns
+def projection(table, columns):
+    result = [{col: row[col] for col in columns} for row in table]
+    return result
+
+names = projection(students, ["id", "name"])
+print("Names:", names)</code></pre>
+
+      <h2>Keys</h2>
+      <ul>
+        <li><strong>Primary Key</strong> — column(s) na unique na nag-i-identify ng bawat row. Hindi pwedeng NULL at hindi pwedeng mag-duplicate.</li>
+        <li><strong>Foreign Key</strong> — column na tumuturo sa primary key ng ibang table. Ito ang nagli-link ng tables.</li>
+        <li><strong>Candidate Key</strong> — column o combination na pwedeng maging primary key (minimal at unique).</li>
+        <li><strong>Composite Key</strong> — primary key na binubuo ng dalawa o higit pang columns.</li>
+      </ul>
+
+      <h2>Relational Algebra</h2>
+      <p>Ang <strong>relational algebra</strong> ay theoretical foundation ng SQL. Mga pangunahing operations:</p>
+      <ul>
+        <li><strong>Selection (σ)</strong> — pumili ng rows na nag-sa-satisfy ng condition (WHERE)</li>
+        <li><strong>Projection (π)</strong> — pumili ng specific columns (SELECT columns)</li>
+        <li><strong>Join (⨝)</strong> — pagsamahin ang dalawang tables based sa related column</li>
+        <li><strong>Union (∪)</strong> — pagsamahin ang rows ng dalawang tables na magkapareho ng schema</li>
+        <li><strong>Difference (−)</strong> — rows na nasa isang table pero wala sa iba</li>
+      </ul>
+      <pre><code># Simulating JOIN
+courses = [
+    {"id": 1, "code": "BSCS", "name": "Computer Science"},
+    {"id": 2, "code": "BSIT", "name": "Information Technology"},
+]
+
+def inner_join(table1, table2, key1, key2):
+    result = []
+    for row1 in table1:
+        for row2 in table2:
+            if row1[key1] == row2[key2]:
+                joined = {**row1, **row2}
+                result.append(joined)
+    return result
+
+joined = inner_join(students, courses, "course", "code")
+print(joined)</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Isipin ang primary key bilang student ID number — unique sa bawat estudyante, hindi na nagbabago.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gumamit ng meaningful values (like phone number o email) bilang primary key — pwedeng magbago ang mga iyon. Gumamit ng surrogate key (auto-increment integer or UUID).
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang primary key?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> unique row identifier</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> foreign reference</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> kahit anong column</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Saan nagli-link ang foreign key?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> same table</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> ibang table</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> walang table</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng selection?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> pumipili ng columns</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> nagfi-filter ng rows</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> nagsasama ng tables</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Library Database Schema</h3>
+        <p>Design a simple library database schema using Python dicts and lists — implement selection and projection.</p>
+        <ul>
+          <li>Define tables: Books (id, title, author_id, year) at Authors (id, name)</li>
+          <li>Implement selection function (filter rows by condition)</li>
+          <li>Implement projection function (select specific columns)</li>
+          <li>Implement inner_join to combine Books and Authors</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>DBMS = software for managing databases (efficient, secure, concurrent)</li>
+        <li>Relational model = data in tables (rows = tuples, columns = attributes)</li>
+        <li>Keys: primary key (unique ID), foreign key (links tables), candidate key</li>
+        <li>Relational algebra: selection (filter), projection (pick columns), join (combine)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.khanacademy.org/computing/computer-programming/sql" target="_blank">Khan Academy — SQL</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

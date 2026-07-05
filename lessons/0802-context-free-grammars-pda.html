@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0802: Context-Free Grammars & PDA</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Context-Free Grammars & PDA</h1>
+      <p><em>Grammar rules na ginagamit ng programming languages.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang CFG, derivations, at pushdown automata.
+      </div>
+
+      <h2>Context-Free Grammar</h2>
+      <p>Ang Context-Free Grammar (CFG) ay isang set ng production rules na nagde-describe kung paano bumuo ng strings ng isang language. Components:</p>
+      <ul>
+        <li><strong>Terminals</strong> — actual symbols ng language (lowercase)</li>
+        <li><strong>Non-terminals</strong> — variables na pwede pang i-expand (uppercase)</li>
+        <li><strong>Productions</strong> — rules of the form A → α (A ay non-terminal, α ay string ng terminals at non-terminals)</li>
+        <li><strong>Start Symbol</strong> — kung saan magsisimula ang derivation</li>
+      </ul>
+      <pre><code># CFG for balanced parentheses
+# S -> ( S ) | ε
+# S -> SS
+
+# Derivations for "()()"
+# S => SS => (S)S => ()S => ()(S) => ()()</code></pre>
+
+      <h2>Derivations at Parse Trees</h2>
+      <p>May dalawang paraan ng derivation: <strong>Leftmost derivation</strong> (i-expand ang leftmost non-terminal muna) at <strong>Rightmost derivation</strong> (i-expand ang rightmost muna). Ang <strong>parse tree</strong> ay graphical representation ng derivation.</p>
+
+      <h2>Balanced Parentheses Grammar</h2>
+      <pre><code># Grammar for balanced parentheses
+# S -> ( S ) S | ε
+#
+# Ito ay tumatanggap ng:
+#   ε (empty)
+#   ()
+#   ()(())
+#   ((())())
+#
+# Hindi tatanggap:
+#   (    (walang closing)
+#   )(   (mali ang order)</code></pre>
+
+      <h2>Pushdown Automaton (PDA)</h2>
+      <p>Ang PDA ay finite automaton + isang stack. Ang stack ay nagbibigay ng memory na kailangan para sa context-free languages. Ginagamit ang stack para mag-track ng unmatched parentheses, halimbawa. Ang PDA ay ang automaton counterpart ng CFG — kung ano ang KFG sa grammars, iyon ang PDA sa automata.</p>
+
+      <h2>Relation to Parsing</h2>
+      <p>Ginagamit ng mga compilers ang CFG-based parsers. Ang <strong>recursive descent parsing</strong> ay isang technique kung saang ang bawat non-terminal ay nagiging isang function na nagre-recognize ng kaukulang production.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang CFG parang recipe na may mga steps na pwedeng mag-reference sa ibang recipes. Halimbawa: "MAGLUTO -> magsaing | mag-adobo | mag-prito." Ang PDA naman ay parang chef na may stack ng mga plato — nagpu-push at nagpo-pop habang nagtatrabaho.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Hindi lahat ng language ay context-free. Halimbawa: {a^n b^n c^n | n ≥ 0} ay hindi CF — kailangan ng dalawang stacks (Turing machine). At ang CFG ay hindi same ng regular grammar — ang regular grammar ay subset lang ng CFG.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tamang format ng CFG production?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> A → α</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> α → A</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> A = α</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang idinaragdag ng PDA sa finite automaton?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Queue</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Stack</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Tape</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Para saan ginagamit ng compilers ang CFG?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Code generation</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Parsing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Linking</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: CFG Parser para sa Balanced Parentheses</h3>
+        <p>Gumawa ng Python function na nagche-check kung balanced ang parentheses gamit ang stack.</p>
+        <pre><code>def is_balanced_parentheses(string):
+    """Check if parentheses are balanced using a stack."""
+    stack = []
+    for char in string:
+        if char == '(':
+            stack.append(char)
+        elif char == ')':
+            if not stack:
+                return False
+            stack.pop()
+    return len(stack) == 0
+
+# Test
+test_strings = [
+    "",           # True (empty)
+    "()",         # True
+    "(())",       # True
+    "()()",       # True
+    "((()))",     # True
+    "(",          # False
+    ")",          # False
+    "(()",        # False
+    "())",        # False
+    ")(",         # False
+]
+for s in test_strings:
+    result = is_balanced_parentheses(s)
+    print(f"'{s}' -> {'BALANCED' if result else 'NOT BALANCED'}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>CFG — productions A → α; terminals, non-terminals, start symbol</li>
+        <li>Derivations: leftmost, rightmost; parse trees</li>
+        <li>Balanced parentheses grammar — classic CFG example</li>
+        <li>PDA — finite automaton + stack; accepts context-free languages</li>
+        <li>Compilers use CFG-based parsers (recursive descent)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/context-free-grammars/" target="_blank">GeeksforGeeks: Context-Free Grammars</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

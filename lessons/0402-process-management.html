@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0402: Process Management</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Process Management</h1>
+      <p><em>Process vs program — ang process ay program na tumatakbo.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang processes, states, at context switching.
+      </div>
+
+      <h2>Process vs Program</h2>
+      <p>Ang <strong>program</strong> ay isang file na naka-store sa disk — static, wala pang ginagawa. Ang <strong>process</strong> ay instance ng program na tumatakbo sa memory — dynamic, may execution context. Ang isang program ay pwedeng magkaroon ng multiple processes (e.g., buksan ang Chrome ng 3 beses = 3 processes).</p>
+
+      <h2>Process States</h2>
+      <p>Sa lifecycle nito, ang process ay dumadaan sa mga sumusunod na states:</p>
+      <ul>
+        <li><strong>New</strong> — ginagawa pa lang ang process</li>
+        <li><strong>Ready</strong> — handa nang tumakbo, naghihintay ng CPU</li>
+        <li><strong>Running</strong> — ginagamit ang CPU ngayon</li>
+        <li><strong>Waiting (Blocked)</strong> — naghihintay ng I/O o event (e.g., keyboard input)</li>
+        <li><strong>Terminated</strong> — tapos na ang execution</li>
+      </ul>
+      <pre><code># Simulating process states
+class Process:
+    def __init__(self, pid, name):
+        self.pid = pid
+        self.name = name
+        self.state = "New"
+
+    def admit(self):
+        self.state = "Ready"
+
+    def schedule(self):
+        self.state = "Running"
+
+    def wait(self):
+        self.state = "Waiting"
+
+    def terminate(self):
+        self.state = "Terminated"
+
+p = Process(1, "Firefox")
+print(p.state)  # New
+p.admit()
+print(p.state)  # Ready</code></pre>
+
+      <h2>Process Control Block (PCB)</h2>
+      <p>Ang <strong>PCB</strong> ay isang data structure sa kernel na nag-store ng lahat ng impormasyon tungkol sa isang process. Ito ay ginagawa kapag nag-create ng process at ina-update habang tumatakbo. Mga laman ng PCB:</p>
+      <ul>
+        <li>Process ID (PID) — unique identifier</li>
+        <li>Process State — current state (ready, running, etc.)</li>
+        <li>Program Counter — address ng next instruction</li>
+        <li>CPU Registers — saved state for context switching</li>
+        <li>Memory Limits — base at limit registers</li>
+        <li>I/O Status — open files, devices</li>
+      </ul>
+      <pre><code># Process Control Block
+class PCB:
+    def __init__(self, pid, program_size):
+        self.pid = pid
+        self.state = "New"
+        self.pc = 0
+        self.registers = [0] * 8
+        self.memory_base = 0
+        self.memory_limit = program_size
+        self.open_files = []
+
+    def __str__(self):
+        return f"PID={self.pid}, State={self.state}, PC={self.pc}"</code></pre>
+
+      <h2>Context Switching</h2>
+      <p>Ang <strong>context switching</strong> ay proseso ng pag-save ng state ng isang running process at pag-restore ng state ng ibang process. Ito ay ginagawa ng OS kapag nag-switch ito between processes (time-sharing o dahil sa interrupt). Ang overhead ng context switching ay "wasted" time — hindi gumagawa ang CPU ng useful work habang nagse-save/restore.</p>
+
+      <h2>Inter-Process Communication (IPC)</h2>
+      <p>Ang mga processes ay kailangan mag-communicate sa isa't isa. Mga IPC mechanisms:</p>
+      <ul>
+        <li><strong>Pipes</strong> — unidirectional data stream (ls | grep foo)</li>
+        <li><strong>Message Queues</strong> — structured messages na pwedeng i-send/receive</li>
+        <li><strong>Shared Memory</strong> — same memory region na accessible ng multiple processes (pinakamabilis)</li>
+        <li><strong>Sockets</strong> — communication over network (kahit same machine)</li>
+      </ul>
+      <pre><code># IPC using subprocess (pipe)
+import subprocess
+
+# Run a command and capture output
+result = subprocess.run(["echo", "Hello from child"],
+                       capture_output=True, text=True)
+print("Output:", result.stdout)
+
+# Chain commands using pipe
+p1 = subprocess.Popen(["dir"], stdout=subprocess.PIPE, shell=True)
+p2 = subprocess.Popen(["find", "py"], stdin=p1.stdout,
+                      stdout=subprocess.PIPE, shell=True)
+output, _ = p2.communicate()
+print("Filtered:", output.decode())</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Sa Windows, gamitin ang subprocess module imbes na os.fork() dahil walang fork() system call ang Windows.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang context switching ay may overhead — kung masyadong maraming processes, ang CPU ay pwedeng gumugol ng mas maraming oras sa switching kaysa sa actual work (thrashing).
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang process ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> isang file</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> program na tumatakbo</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> isang thread</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang laman ng PCB?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> user data</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> process information</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> file content</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang context switch?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> program crash</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> switching between processes</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> memory allocation</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Process Creation and Tracking</h3>
+        <p>Write a Python script that creates child processes and tracks their states.</p>
+        <ul>
+          <li>Use subprocess module to create child processes</li>
+          <li>Track the parent process PID and child PIDs</li>
+          <li>Display process state information</li>
+          <li>Use os.getpid() and os.getppid() to get process IDs</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Program = static file; Process = instance sa memory na tumatakbo</li>
+        <li>Process states: New → Ready → Running → Waiting → Terminated</li>
+        <li>PCB (Process Control Block) — data structure na may PID, state, registers, PC</li>
+        <li>Context switching — save/restore state para mag-switch ng processes</li>
+        <li>IPC: pipes, message queues, shared memory, sockets</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/process-management/" target="_blank">GeeksforGeeks — Process Management</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

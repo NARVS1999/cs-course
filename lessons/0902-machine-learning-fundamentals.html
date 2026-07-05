@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0902: Machine Learning Fundamentals</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Machine Learning Fundamentals</h1>
+      <p><em>Hindi mo pinoprogram ang sagot — pinapakain mo ng data.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang ML types at basic algorithms.
+      </div>
+
+      <h2>ML Types</h2>
+      <ul>
+        <li><strong>Supervised Learning</strong> — may labeled data (input-output pairs). Natututo ang model na mag-predict ng output mula sa input. Examples: regression (predict price), classification (spam or not).</li>
+        <li><strong>Unsupervised Learning</strong> — walang labels. Hinahanap ng model ang patterns sa data. Example: clustering (group customers by behavior).</li>
+        <li><strong>Reinforcement Learning</strong> — natututo ang agent through trial and error. May reward signal. Example: game AI, robotics.</li>
+      </ul>
+
+      <h2>Training / Testing Split</h2>
+      <p>Mahalaga na ihiwalay ang data na ginagamit sa training at sa testing. Ang <strong>overfitting</strong> ay nangyayari kapag kabisado ng model ang training data pero hindi maganda ang performance sa bagong data. Ang <strong>bias-variance tradeoff</strong>: high bias = underfitting (too simple), high variance = overfitting (too complex).</p>
+
+      <h2>Linear Regression</h2>
+      <p>Ginagamit para mag-predict ng <strong>continuous values</strong>. Hanapin ang line (y = mx + b) na pinaka-fit sa data. Ang goal ay i-minimize ang <strong>Mean Squared Error (MSE)</strong> sa pagitan ng predicted at actual values.</p>
+      <pre><code># Linear Regression: y = mx + b
+# m = slope, b = intercept
+# MSE = (1/n) * sum( (y_actual - y_predicted)^2 )
+# Gradient descent: adjust m at b para bumaba ang MSE</code></pre>
+
+      <h2>Logistic Regression</h2>
+      <p>Ginagamit para sa <strong>binary classification</strong> (yes/no, true/false). Gumagamit ng <strong>sigmoid function</strong> para i-compress ang output sa pagitan ng 0 at 1 — ito ang probability na positive ang class.</p>
+      <pre><code># Sigmoid function: f(x) = 1 / (1 + e^(-x))
+# Output: probability between 0 and 1
+# If f(x) > 0.5 -> predict class 1
+# If f(x) < 0.5 -> predict class 0</code></pre>
+
+      <h2>Evaluation Metrics</h2>
+      <p><strong>Accuracy</strong> — (TP + TN) / (TP + TN + FP + FN). <strong>Precision</strong> — TP / (TP + FP) (sa mga na-predict na positive, ilan ang totoo). <strong>Recall</strong> — TP / (TP + FN) (sa mga actual positive, ilan ang nahuli). <strong>F1-score</strong> — harmonic mean ng precision at recall. Ang <strong>confusion matrix</strong> ay table na nagpapakita ng TP, TN, FP, FN.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang supervised learning parang pagtuturo sa bata ng mga hayop. Ipapakita mo ang picture ng aso at sasabihin mong "aso". Pagkatapos ng maraming examples, kaya na niyang i-identify kung aso o pusa ang isang bagong picture. Ang unsupervised learning ay parang binigyan mo ang bata ng maraming puzzle pieces at siya na ang mag-group kung alin ang magkaka-match.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gamitin ang accuracy kung imbalanced ang data. Halimbawa: kung 99% ay "not spam" at 1% ay "spam", ang model na laging nagpi-predict ng "not spam" ay 99% accuracy — pero walang kwenta. Gamitin ang precision, recall, o F1-score.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong uri ng data ang gamit ng supervised learning?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Labeled data</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Unlabeled data</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Rewards</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang pino-predict ng linear regression?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Categories</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Continuous values</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Clusters</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang sinusukat ng precision?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> False positives</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> TP / (TP + FP)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Accuracy</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Linear Regression from Scratch</h3>
+        <p>I-implement ang linear regression gamit ang gradient descent.</p>
+        <pre><code>import numpy as np
+
+def linear_regression(X, y, learning_rate=0.01, epochs=1000):
+    m, b = 0.0, 0.0  # slope and intercept
+    n = len(X)
+
+    for _ in range(epochs):
+        y_pred = m * X + b
+        # Compute gradients
+        dm = (-2/n) * sum(X * (y - y_pred))
+        db = (-2/n) * sum(y - y_pred)
+        # Update parameters
+        m -= learning_rate * dm
+        b -= learning_rate * db
+
+    return m, b
+
+# Test data: y = 2x + 1 with noise
+X = np.array([1, 2, 3, 4, 5])
+y = np.array([3.1, 4.9, 7.2, 8.8, 11.0])
+
+m, b = linear_regression(X, y)
+print(f"y = {m:.2f}x + {b:.2f}")
+print(f"Prediction for x=6: {m*6 + b:.2f}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>ML types: supervised (labeled), unsupervised (unlabeled), reinforcement (rewards)</li>
+        <li>Train/test split — prevent overfitting; bias-variance tradeoff</li>
+        <li>Linear regression — predict continuous values, minimize MSE</li>
+        <li>Logistic regression — binary classification, sigmoid function</li>
+        <li>Evaluation: accuracy, precision, recall, F1-score, confusion matrix</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://scikit-learn.org/stable/tutorial/basic/tutorial.html" target="_blank">scikit-learn Tutorial</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

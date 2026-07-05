@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0506: Advanced Topics in Databases</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Advanced Topics in Databases</h1>
+      <p><em>Indexing, optimization, at ang mundo ng Big Data.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang indexing, query optimization, at Big Data concepts.
+      </div>
+
+      <h2>Indexing</h2>
+      <p>Ang <strong>index</strong> ay isang data structure na nagpapabilis ng data retrieval operations. Parang index sa libro — sa halip na basahin ang buong libro para maghanap ng topic, titingnan mo lang ang index. Pero may tradeoff: mas mabagal ang writes (INSERT, UPDATE, DELETE) dahil kailangan i-update din ang index.</p>
+
+      <p><strong>B-Tree Index</strong> — balanced tree structure. Ang data ay naka-sort at ang tree ay self-balancing. Good para sa range queries (>, <, BETWEEN) at equality queries. Ito ang default index type sa karamihan ng databases.</p>
+
+      <p><strong>Hash Index</strong> — gumagamit ng hash function para i-map ang key sa location. Very fast para sa equality queries (=) pero hindi pwedeng gamitin para sa range queries.</p>
+
+      <pre><code># Simple B-tree node simulation
+class BTreeNode:
+    def __init__(self, leaf=False):
+        self.leaf = leaf
+        self.keys = []
+        self.children = []
+
+class BTree:
+    def __init__(self, t=3):
+        self.root = BTreeNode(leaf=True)
+        self.t = t  # Minimum degree
+
+    def search(self, key, node=None):
+        if node is None:
+            node = self.root
+        i = 0
+        while i < len(node.keys) and key > node.keys[i]:
+            i += 1
+        if i < len(node.keys) and key == node.keys[i]:
+            return (node, i)
+        if node.leaf:
+            return None
+        return self.search(key, node.children[i])
+
+    def insert(self, key):
+        root = self.root
+        if len(root.keys) == 2 * self.t - 1:
+            new_root = BTreeNode(leaf=False)
+            new_root.children.append(root)
+            self._split_child(new_root, 0)
+            self.root = new_root
+        self._insert_non_full(self.root, key)
+
+    def _insert_non_full(self, node, key):
+        i = len(node.keys) - 1
+        if node.leaf:
+            node.keys.append(0)
+            while i >= 0 and key < node.keys[i]:
+                node.keys[i + 1] = node.keys[i]
+                i -= 1
+            node.keys[i + 1] = key
+        else:
+            while i >= 0 and key < node.keys[i]:
+                i -= 1
+            i += 1
+            if len(node.children[i].keys) == 2 * self.t - 1:
+                self._split_child(node, i)
+                if key > node.keys[i]:
+                    i += 1
+            self._insert_non_full(node.children[i], key)
+
+    def _split_child(self, parent, i):
+        t = self.t
+        child = parent.children[i]
+        new_child = BTreeNode(leaf=child.leaf)
+        parent.keys.insert(i, child.keys[t - 1])
+        parent.children.insert(i + 1, new_child)
+        new_child.keys = child.keys[t:]
+        child.keys = child.keys[:t - 1]
+        if not child.leaf:
+            new_child.children = child.children[t:]
+            child.children = child.children[:t]
+
+btree = BTree(3)
+for key in [10, 20, 5, 6, 12, 30, 7, 17]:
+    btree.insert(key)
+print("Search 12:", btree.search(12) is not None)
+print("Search 99:", btree.search(99) is not None)</code></pre>
+
+      <h2>Query Optimization</h2>
+      <p>Ang <strong>query optimizer</strong> ay bahagi ng database engine na pumipili ng pinakamabisang paraan para i-execute ang query. Ang <strong>execution plan</strong> ay sequence ng operations (table scans, index seeks, joins, sorts). Gamit ang <strong>EXPLAIN</strong> command, makikita mo ang execution plan ng query at maa-identify ang bottlenecks.</p>
+      <p>Mga optimization techniques: <strong>index usage</strong> (siguradong ginagamit ang index), <strong>avoid SELECT *</strong> (piliin lang ang kailangang columns), <strong>proper JOIN order</strong> (smaller tables first), <strong>use LIMIT</strong> (huwag kumuha ng lahat kung hindi naman kailangan).</p>
+
+      <h2>OLAP vs OLTP</h2>
+      <table>
+        <tr><th>Property</th><th>OLTP</th><th>OLAP</th></tr>
+        <tr><td>Purpose</td><td>Transactions</td><td>Analytics</td></tr>
+        <tr><td>Writes</td><td>Many (INSERT/UPDATE)</td><td>Few (batch loads)</td></tr>
+        <tr><td>Reads</td><td>Simple, few rows</td><td>Complex, many rows</td></tr>
+        <tr><td>Design</td><td>Normalized</td><td>Denormalized (star/snowflake)</td></tr>
+        <tr><td>Example</td><td>Bank transaction</td><td>Sales report for 5 years</td></tr>
+      </table>
+
+      <h2>Big Data Introduction</h2>
+      <p>Ang <strong>Big Data</strong> ay tumutukoy sa datasets na sobrang laki at complex na hindi kayang i-process ng traditional databases. Tatlong V's: Volume (laki), Velocity (bilis ng pagdating), Variety (iba't ibang format).</p>
+      <p><strong>Hadoop</strong> — open-source framework para sa distributed processing. Ang <strong>HDFS (Hadoop Distributed File System)</strong> ay nag-store ng data across multiple machines. Ang <strong>MapReduce</strong> ay programming model para sa parallel processing — Map (filter/sort) → Reduce (summarize).</p>
+      <p><strong>Apache Spark</strong> — mas mabilis kaysa Hadoop MapReduce dahil gumagamit ng in-memory processing. May built-in na libraries para sa SQL, streaming, machine learning, at graph processing.</p>
+      <pre><code># Simulating MapReduce word count
+from collections import defaultdict
+
+def map_function(document):
+    words = document.lower().split()
+    return [(word, 1) for word in words]
+
+def reduce_function(mapped):
+    counts = defaultdict(int)
+    for word, count in mapped:
+        counts[word] += count
+    return dict(counts)
+
+# Sample
+doc = "the cat in the hat"
+mapped = map_function(doc)
+print("Mapped:", mapped)
+result = reduce_function(mapped)
+print("Reduced:", result)</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Palaging gamitin ang EXPLAIN (o EXPLAIN ANALYZE) para makita kung efficient ba ang query mo bago i-deploy sa production.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Hindi solusyon ang Big Data tools para sa maliit na data. Kung kaya ng isang server ang data mo, stay with traditional databases — mas simple at mas mura.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Para saan maganda ang B-tree index?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> range queries</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> equality lang</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> maliit na data lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Para saan ang OLAP?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> transactions</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> analytics</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> storage</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagamit ng Hadoop?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> RAM lang</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> HDFS + MapReduce</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> SQL lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: B-Tree Index Simulator</h3>
+        <p>Implement a simple B-tree index in Python — insert and search integers.</p>
+        <ul>
+          <li>Implement BTreeNode and BTree classes</li>
+          <li>Implement insert and search operations</li>
+          <li>Implement range_search (find all keys between low and high)</li>
+          <li>Test with a dataset and compare search performance vs linear search</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Indexing: B-tree (range queries, balanced) vs Hash index (equality only, fast)</li>
+        <li>Query optimization: execution plans, EXPLAIN, cost-based optimization</li>
+        <li>OLTP (transactions) vs OLAP (analytics) — different design philosophies</li>
+        <li>Big Data: Hadoop (HDFS + MapReduce) at Spark (in-memory, faster)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/b-tree/" target="_blank">GeeksforGeeks — B-Tree</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

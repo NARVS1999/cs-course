@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0704: Software Testing</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Software Testing</h1>
+      <p><em>Walang software na bug-free — testing ang paraan para mahuli ang mali.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang testing levels at methodologies.
+      </div>
+
+      <h2>Testing Levels</h2>
+      <ul>
+        <li><strong>Unit Testing</strong> — test ng individual functions o methods. Pinakamaliit na unit ng code. Ginagawa ng developers.</li>
+        <li><strong>Integration Testing</strong> — test kung nagwo-work together ang combined modules. Halimbawa: API + database.</li>
+        <li><strong>System Testing</strong> — test ng buong application. End-to-end testing.</li>
+        <li><strong>Acceptance Testing</strong> — client ang nagva-validate kung natugunan ang requirements.</li>
+      </ul>
+
+      <h2>Black-box vs White-box</h2>
+      <p><strong>Black-box Testing</strong> — hindi mo tinitingnan ang internal code. Focus sa input at output. Functional testing. Halimbawa: mag-enter ng valid email, dapat successful ang login.</p>
+      <p><strong>White-box Testing</strong> — tinitingnan mo ang internal structure ng code. Sinusubukan ang code paths, branches, conditions. Halimbawa: siguraduhin na nacocover ang parehong if at else branches.</p>
+
+      <h2>TDD — Test-Driven Development</h2>
+      <p>Ang TDD ay isang development process kung saan isinusulat mo ang test BAGO mo isulat ang code. Cycle: <strong>Red</strong> (write failing test) → <strong>Green</strong> (write minimum code to pass) → <strong>Refactor</strong> (improve code without changing behavior).</p>
+      <pre><code># TDD Cycle Example
+# 1. RED: Write test first (it will fail)
+def test_add():
+    assert add(2, 3) == 5  # NameError: add not defined
+
+# 2. GREEN: Write minimum code
+def add(a, b):
+    return a + b
+
+# 3. REFACTOR: Improve (optional, simple na to)</code></pre>
+
+      <h2>Automated Testing sa Python</h2>
+      <p>Ang <strong>pytest</strong> ay ang pinakasikat na testing framework sa Python. Simple at powerful. Gumamit ng <code>assert</code> statements at naming convention na <code>test_*.py</code>.</p>
+      <pre><code># test_calculator.py
+def test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0
+
+def test_divide():
+    assert divide(10, 2) == 5.0
+
+# Run with: pytest test_calculator.py -v</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang testing parang pag-che-check ng essay bago ipasa. Kung hindi mo na-check, baka may typo na hindi mo napansin. Ang automated testing ay parang may kasama kang proofreader na automatic nag-che-check every time nagta-type ka.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag magsulat ng tests na hindi naman talaga nagve-verify ng kahit ano. Yung "assert True" ay walang silbi. At huwag mag-test ng implementation details — mag-test ng behavior.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tine-test ng unit test?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Whole system</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Individual function</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> User interface</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang focus ng black-box testing?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Internal code structure</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Input/output behavior</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Database queries</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ikatlong step sa TDD cycle (red, green, ___)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Deploy</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Refactor</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Commit</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Pytest para sa Calculator</h3>
+        <p>Sumulat ng calculator module at pytest tests para dito. I-test ang add, subtract, multiply, at divide functions.</p>
+        <pre><code># calculator.py
+def add(a, b): return a + b
+def subtract(a, b): return a - b
+def multiply(a, b): return a * b
+def divide(a, b):
+    if b == 0:
+        raise ValueError("Division by zero")
+    return a / b</code></pre>
+        <pre><code># test_calculator.py
+from calculator import add, subtract, multiply, divide
+import pytest
+
+def test_add():
+    assert add(2, 3) == 5
+    assert add(-1, 1) == 0
+
+def test_subtract():
+    assert subtract(10, 3) == 7
+    assert subtract(0, 5) == -5
+
+def test_multiply():
+    assert multiply(4, 3) == 12
+    assert multiply(0, 5) == 0
+
+def test_divide():
+    assert divide(10, 2) == 5.0
+    with pytest.raises(ValueError):
+        divide(1, 0)</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Testing levels: unit → integration → system → acceptance</li>
+        <li>Black-box (input/output) vs White-box (code paths)</li>
+        <li>TDD: Red (fail) → Green (pass) → Refactor (improve)</li>
+        <li>pytest — automated testing framework para sa Python</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.pytest.org/" target="_blank">pytest Documentation</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

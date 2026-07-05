@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0003: Setup + Hello, World!</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Setup + Hello, World!</h1>
+      <p><em>I-set up ang Python at VS Code, at isulat ang unang programa.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-install ang Python at VS Code, at makapag-run ng unang "Hello, World!" program.
+      </div>
+
+      <h2>Bakit Python?</h2>
+      <p>Sa buong Phase 0 at Phase 1, gagamitin natin ang Python. Bakit?</p>
+      <ul>
+        <li><strong>Simple ang syntax</strong> — parang nagbabasa ka ng English</li>
+        <li><strong>Dynamic typing</strong> — hindi kailangan mag-declare ng data types (mas madali sa beginners)</li>
+        <li><strong>Maraming libraries</strong> — pwede kang mag-advance agad sa CS concepts nang hindi nahihirapan sa language</li>
+        <li><strong>Industry standard</strong> — gamit sa data science, AI, web development, at education</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish</strong>
+        "Python ang gagamitin natin kasi simple ang syntax at napakaraming libraries — perfect para matuto ng CS concepts nang hindi natatabunan ng language complexity."
+      </div>
+
+      <h2>Step 1: I-install ang Python</h2>
+      <ol>
+        <li>Punta sa <a href="https://www.python.org/downloads/" target="_blank">python.org/downloads</a></li>
+        <li>I-download ang latest Python (3.x)</li>
+        <li><strong>IMPORTANT:</strong> Sa installer, i-check ang <code>Add Python to PATH</code></li>
+        <li>I-click ang "Install Now"</li>
+      </ol>
+
+      <p>Para i-verify na naka-install ang Python, bukas ng <strong>Command Prompt</strong> o <strong>Terminal</strong> at i-type:</p>
+      <pre><code>python --version</code></pre>
+      <p>Dapat may lumabas na version number (e.g., <code>Python 3.13.1</code>).</p>
+
+      <h2>Step 2: I-install ang VS Code</h2>
+      <ol>
+        <li>Punta sa <a href="https://code.visualstudio.com/" target="_blank">code.visualstudio.com</a></li>
+        <li>I-download at i-install</li>
+        <li>Buksan ang VS Code at i-install ang <strong>Python extension</strong> (ginawa ng Microsoft)</li>
+      </ol>
+
+      <h2>Step 3: Basic Terminal Commands</h2>
+      <p>Bago mag-code, kailangan mong malaman ang basic commands para mag-navigate sa terminal:</p>
+
+      <table>
+        <tr>
+          <th>Command</th>
+          <th>Ginagawa</th>
+        </tr>
+        <tr>
+          <td><code>pwd</code></td>
+          <td>I-print ang current directory (saan ka nakaupo)</td>
+        </tr>
+        <tr>
+          <td><code>ls</code> (Mac/Linux) / <code>dir</code> (Windows)</td>
+          <td>I-list ang mga files at folders sa current directory</td>
+        </tr>
+        <tr>
+          <td><code>cd &lt;folder&gt;</code></td>
+          <td>Palitan ang directory (pumasok sa folder)</td>
+        </tr>
+        <tr>
+          <td><code>cd ..</code></td>
+          <td>Bumalik sa parent directory (umakyat)</td>
+        </tr>
+        <tr>
+          <td><code>mkdir &lt;name&gt;</code></td>
+          <td>Gumawa ng bagong folder</td>
+        </tr>
+      </table>
+
+      <div class="warning">
+        <strong>Windows Users</strong>
+        Kung nasa Windows ka, ang command ay <code>dir</code> instead of <code>ls</code>, at <code>type</code> instead of <code>cat</code>. Pero kung gumagamit ka ng VS Code terminal o Git Bash, pwede ang <code>ls</code>.
+      </div>
+
+      <h2>Step 4: Hello, World!</h2>
+      <p>Gawa tayo ng unang Python program:</p>
+
+      <ol>
+        <li>Gumawa ng folder para sa iyong CS course projects (e.g., <code>cs-projects</code>)</li>
+        <li>Bukas ang VS Code at i-open ang folder na `yun</li>
+        <li>Gumawa ng bagong file: <code>hello.py</code></li>
+        <li>I-type ang code na ito:</li>
+      </ol>
+
+      <pre><code>print("Hello, World!")</code></pre>
+
+      <p>I-save ang file (Ctrl+S), pagkatapos i-run sa terminal:</p>
+      <pre><code>python hello.py</code></pre>
+
+      <p>Dapat may output na: <code>Hello, World!</code></p>
+
+      <div class="tip">
+        <strong>Congratulations!</strong>
+        Kumurap-kurap ka lang? First program mo na 'yan! Ang <code>print()</code> ay isang <strong>function</strong> na nagdi-display ng text sa screen.
+      </div>
+
+      <h2>Paano Gumagana ang Code na Ito?</h2>
+      <p>Simple lang ang flow:</p>
+      <ol>
+        <li>Sinulat mo ang code sa <code>hello.py</code> (source code)</li>
+        <li>Tinawag mo ang Python interpreter: <code>python hello.py</code></li>
+        <li>Binasa ng Python ang iyong code at <strong>ine-execute</strong> ito line by line</li>
+        <li>Na-execute ang <code>print("Hello, World!")</code> — at lumabas ang text sa screen</li>
+      </ol>
+
+      <p>Ang Python ay isang <strong>interpreted language</strong> — ibig sabihin, diretso ang execution nang walang hiwalay na compilation step.</p>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong command ang gagamitin mo para makita ang Python version?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> python version</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> python --version</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> python check</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Anong function ang ginagamit para mag-output ng text sa Python?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> output()</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> echo()</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> print()</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Anong ibig sabihin ng "interpreted language"?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Kailangan munang i-compile bago i-run</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Diretso ang execution nang walang compilation step</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Hindi pwedeng magkaroon ng errors</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Practice: I-customize ang Iyong Mensahe</h3>
+        <p>Baguhin ang iyong <code>hello.py</code> para mag-print ng ibang mensahe. Subukan ang:</p>
+        <pre><code>print("Ang galing ko mag-code!")</code></pre>
+        <p>Tapos subukan mag-print ng <strong>dalawang linya</strong>:</p>
+        <pre><code>print("Unang linya")
+print("Ikalawang linya")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Python ang gagamitin natin — simple at beginner-friendly</li>
+        <li>Kailangan i-install ang Python at VS Code</li>
+        <li>Ang <code>cd</code> at <code>ls/dir</code> ay basic terminal commands</li>
+        <li>Ang <code>print()</code> ay naglalabas ng text sa screen</li>
+        <li>Python ay interpreted — direktang tumatakbo ang code</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Kung may problema sa installation, sabihin mo lang. Sa susunod: <a href="0004-variables-data-types-operators.html">Variables, Data Types & Operators</a>!
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'c', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

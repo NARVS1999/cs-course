@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0701: SDLC</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>SDLC</h1>
+      <p><em>Hindi lang basta mag-code — may proseso para ma-deliver ng tama.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang Software Development Life Cycle phases at methodologies.
+      </div>
+
+      <h2>What is SDLC?</h2>
+      <p>Ang Software Development Life Cycle (SDLC) ay isang structured process para sa pag-develop ng software. Sinusundan nito ang mga phases mula sa initial concept hanggang sa deployment at maintenance. Ang layunin ay makagawa ng quality software na nasa budget at nasa oras.</p>
+
+      <h2>Phases ng SDLC</h2>
+      <ul>
+        <li><strong>Planning</strong> — scope, resources, timeline, feasibility study</li>
+        <li><strong>Analysis</strong> — requirements gathering, stakeholder interviews</li>
+        <li><strong>Design</strong> — system architecture, database design, UI/UX</li>
+        <li><strong>Implementation (Coding)</strong> — actual na pagsusulat ng code</li>
+        <li><strong>Testing</strong> — unit tests, integration tests, system tests</li>
+        <li><strong>Deployment</strong> — release sa production environment</li>
+        <li><strong>Maintenance</strong> — bug fixes, updates, enhancements</li>
+      </ul>
+
+      <h2>Waterfall Model</h2>
+      <p>Ang Waterfall ay sequential approach — natatapos ang isang phase bago mag-start ang next. Parang paggawa ng building: hindi ka pwedeng mag-wall kung hindi pa tapos ang foundation. Pros: clear documentation, easy to manage. Cons: mahirap mag-accommodate ng changes; late na makikita ang actual product.</p>
+
+      <h2>Agile Methodology</h2>
+      <p>Ang Agile ay iterative at adaptive. Hindi hinihintay na matapos lahat — nagde-deliver ng working software in small increments (sprints). <strong>Scrum</strong> ang isang popular na Agile framework:</p>
+      <ul>
+        <li><strong>Sprints</strong> — 1-4 week iterations</li>
+        <li><strong>Daily Standup</strong> — 15-min meeting: what did I do, what will I do, blockers</li>
+        <li><strong>Sprint Retrospective</strong> — reflect on process improvement</li>
+        <li><strong>Product Backlog</strong> — prioritized list of features</li>
+      </ul>
+
+      <h2>DevOps</h2>
+      <p>Ang DevOps ay ang integration ng development at operations. Ang goal ay i-automate ang deployment process para maging mabilis at reliable ang releases. Kasama rito ang <strong>CI/CD</strong> (Continuous Integration / Continuous Deployment) pipeline kung saan automated ang testing at deployment.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin mong magluluto ka ng adobo. Ang Waterfall ay sundin ang recipe step-by-step — prep ingredients, then cook, then serve. Ang Agile ay magluto ng konti, tikman, adjust, ulitin hanggang satisfied ang customer.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Hindi porket Agile ay walang documentation. Ang Agile ay may documentation pa rin — mas lean lang. At hindi rin porket Waterfall ay hindi pwedeng mag-change — may change control process.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong approach ang Waterfall?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Iterative</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Sequential</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Random</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang tawag sa iterations sa Scrum?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Phases</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Sprints</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Waterfalls</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang pinagsasama ng DevOps?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Development + Operations</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Development + Testing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Operations + Support</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Simple Sprint Plan Simulator</h3>
+        <p>Sumulat ng Python script na nagde-define ng user stories, nag-a-assign ng story points, at nagte-track ng progress.</p>
+        <pre><code>class Sprint:
+    def __init__(self, name, total_points):
+        self.name = name
+        self.total_points = total_points
+        self.completed_points = 0
+        self.stories = []
+
+    def add_story(self, title, points):
+        self.stories.append({"title": title, "points": points})
+
+    def complete_story(self, title):
+        for story in self.stories:
+            if story["title"] == title and not story.get("done"):
+                story["done"] = True
+                self.completed_points += story["points"]
+                print(f"Completed: {title} ({story['points']} pts)")
+                return
+        print(f"Story '{title}' not found or already done.")
+
+    def progress(self):
+        pct = (self.completed_points / self.total_points) * 100
+        print(f"Sprint: {self.name}")
+        print(f"Progress: {self.completed_points}/{self.total_points} ({pct:.0f}%)")
+
+sprint = Sprint("Sprint 1", 20)
+sprint.add_story("User login", 5)
+sprint.add_story("Search feature", 8)
+sprint.add_story("Logout button", 3)
+sprint.add_story("Password reset", 4)
+sprint.complete_story("User login")
+sprint.complete_story("Logout button")
+sprint.progress()</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>SDLC — structured process: Planning, Analysis, Design, Implementation, Testing, Deployment, Maintenance</li>
+        <li>Waterfall — sequential, rigid, clear documentation</li>
+        <li>Agile — iterative, adaptive; Scrum uses sprints, daily standups, retrospectives</li>
+        <li>DevOps — dev + ops integration; CI/CD for automated deployment</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/software-development-life-cycle-sdlc/" target="_blank">GeeksforGeeks: SDLC</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

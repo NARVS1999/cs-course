@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0702: Requirements Engineering</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Requirements Engineering</h1>
+      <p><em>Bago gumawa, alamin muna ang totoong kailangan ng client.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang requirements gathering at documentation.
+      </div>
+
+      <h2>Functional vs Non-functional Requirements</h2>
+      <p><strong>Functional Requirements</strong> — kung ano ang dapat gawin ng system. Halimbawa: "Ang user ay pwedeng mag-login gamit ang email at password." <strong>Non-functional Requirements</strong> — kung gaano kagaling ang system. Halimbawa: "Ang system ay dapat mag-load in under 2 seconds." Kasama rito ang performance, security, usability, reliability.</p>
+
+      <h2>Elicitation Techniques</h2>
+      <p>Ang requirements elicitation ay ang proseso ng pagkuha ng requirements mula sa stakeholders. Mga techniques:</p>
+      <ul>
+        <li><strong>Interviews</strong> — one-on-one na tanungan sa stakeholders</li>
+        <li><strong>Surveys / Questionnaires</strong> — maraming respondents nang sabay-sabay</li>
+        <li><strong>Observation</strong> — panoorin kung paano ginagawa ng users ang kanilang trabaho</li>
+        <li><strong>Document Analysis</strong> — pag-aralan ang existing documents at systems</li>
+      </ul>
+
+      <h2>Use Cases at User Stories</h2>
+      <p>Ang <strong>Use Case</strong> ay nagde-describe ng interaction sa pagitan ng actor at system. May success scenario at alternative flows. Ang <strong>User Story</strong> ay mas simple at informal:</p>
+      <pre><code># User Story Format
+# "As a [type of user], I want [feature] so that [benefit]."
+
+# Examples:
+# As a student, I want to search for books
+# so that I can find what I need quickly.
+
+# As a librarian, I want to add new books to the catalog
+# so that students can see what's available.</code></pre>
+
+      <h2>Acceptance Criteria</h2>
+      <p>Ang acceptance criteria ay conditions na dapat ma-meet para masabing "done" ang isang feature. Gamit ang <strong>GIVEN / WHEN / THEN</strong> format:</p>
+      <pre><code># Scenario: User logs in successfully
+# GIVEN the user is on the login page
+# WHEN they enter valid credentials
+# THEN they are redirected to the dashboard</code></pre>
+      <p>Dapat specific at testable ang acceptance criteria. Hindi pwedeng "user-friendly interface" — dapat "user can complete checkout in under 3 clicks."</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang requirements parang recipe. Kung sabihin lang ng client "magluto ka ng masarap", hindi mo alam kung anong exact gagawin. Kaya kailangan specific: "adobo na may 1kg manok, 1/2 cup suka, 4 na bawang, 30 min luto."
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag tumalon agad sa coding! Ang pinakamahal na bug ay yung nahanap sa production dahil mali ang requirements. Mas mura ang mag-edit ng requirements document kaysa mag-rewrite ng code.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tawag sa requirements tungkol sa performance at security?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Functional</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Non-functional</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> User interface</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang tamang format ng user story?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> As a... I want... so that...</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> IF... THEN...</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> GIVEN... WHEN... THEN...</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang elicitation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Testing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Gathering requirements</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Coding</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: User Stories for Library Management System</h3>
+        <p>Sumulat ng 3 user stories para sa isang library management system. Bawat story ay dapat may acceptance criteria.</p>
+        <pre><code># User Story 1
+# As a librarian, I want to add new books to the catalog
+# so that students can find and borrow them.
+# Acceptance Criteria:
+# - Librarian can enter title, author, ISBN, and quantity
+# - System validates required fields
+# - Book appears in search results after addition
+
+# User Story 2
+# As a student, I want to search for books by title or author
+# so that I can find what I need quickly.
+# Acceptance Criteria:
+# - Search returns matching results in under 2 seconds
+# - Results show availability status
+
+# User Story 3
+# As a student, I want to borrow a book
+# so that I can read it at home.
+# Acceptance Criteria:
+# - System checks if book is available
+# - Loan period is 14 days
+# - Available copies decrement after borrowing</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Functional requirements = what system does; Non-functional = quality attributes</li>
+        <li>Elicitation techniques: interviews, surveys, observation, document analysis</li>
+        <li>User stories: "As a [user], I want [feature] so that [benefit]"</li>
+        <li>Acceptance criteria — conditions para sa "done"</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/software-engineering-requirements-engineering/" target="_blank">GeeksforGeeks: Requirements Engineering</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Computer Science Course</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="landing">
+  <h1>Computer Science Course</h1>
+  <p class="subtitle">Isang structured learning path mula fundamentals hanggang advanced — sa Taglish</p>
+
+  <ul class="desc">
+    <li>Mula sa zero hanggang kaya nang magsulat ng sarili mong programs at maintindihan ang buong computer system</li>
+    <li>10 phases — Intro &rarr; Data Structures &rarr; Algorithms &rarr; Architecture &rarr; OS &rarr; Databases &rarr; Networks &rarr; Software Engineering &rarr; Theory of Computation &rarr; AI/ML</li>
+    <li>64 lessons na may interactive quizzes, code exercises, at real-world examples</li>
+    <li>Bawat lesson ay may kasamang quick reference at Taglish explanations</li>
+  </ul>
+
+  <a class="btn-start" href="lessons/0001-ano-ang-computer-science.html">Start the Course</a>
+
+  <div class="phases">
+    <h2>Course Phases</h2>
+    <a class="phase-item" href="lessons/0001-ano-ang-computer-science.html"><span class="phase-num">Phase 0</span><span class="phase-name">Introduction to CS &amp; Programming Basics</span><span class="phase-count">6 lessons</span></a>
+    <a class="phase-item" href="lessons/0101-intro-data-structures-big-o.html"><span class="phase-num">Phase 1</span><span class="phase-name">Data Structures</span><span class="phase-count">8 lessons</span></a>
+    <a class="phase-item" href="lessons/0201-big-o-asymptotic-analysis.html"><span class="phase-num">Phase 2</span><span class="phase-name">Algorithms Design &amp; Analysis</span><span class="phase-count">8 lessons</span></a>
+    <a class="phase-item" href="lessons/0301-number-systems-data-representation.html"><span class="phase-num">Phase 3</span><span class="phase-name">Computer Architecture &amp; Organization</span><span class="phase-count">6 lessons</span></a>
+    <a class="phase-item" href="lessons/0401-intro-operating-systems.html"><span class="phase-num">Phase 4</span><span class="phase-name">Operating Systems</span><span class="phase-count">7 lessons</span></a>
+    <a class="phase-item" href="lessons/0501-database-fundamentals-relational-model.html"><span class="phase-num">Phase 5</span><span class="phase-name">Database Systems</span><span class="phase-count">6 lessons</span></a>
+    <a class="phase-item" href="lessons/0601-intro-networking.html"><span class="phase-num">Phase 6</span><span class="phase-name">Computer Networks</span><span class="phase-count">6 lessons</span></a>
+    <a class="phase-item" href="lessons/0701-sdlc.html"><span class="phase-num">Phase 7</span><span class="phase-name">Software Engineering</span><span class="phase-count">7 lessons</span></a>
+    <a class="phase-item" href="lessons/0801-formal-languages-automata.html"><span class="phase-num">Phase 8</span><span class="phase-name">Theory of Computation</span><span class="phase-count">5 lessons</span></a>
+    <a class="phase-item" href="lessons/0901-intro-artificial-intelligence.html"><span class="phase-num">Phase 9</span><span class="phase-name">AI, Machine Learning &amp; Capstone</span><span class="phase-count">5 lessons</span></a>
+  </div>
+
+  <p style="margin-top: 3rem; font-size: 0.85rem; color: var(--muted);">
+    <a href="reference/glossary.html">Glossary</a> &middot;
+    <a href="RESOURCES.md">Resources</a> &middot;
+    <a href="MISSION.md">Mission</a>
+  </p>
+</div>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

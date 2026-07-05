@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0606: Network Security</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Network Security</h1>
+      <p><em>Multi-layered defense — mula encryption hanggang firewall.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang cryptography basics at network security measures.
+      </div>
+
+      <h2>Cryptography Principles</h2>
+      <p>Ang cryptography ay ang sining ng secure na komunikasyon. Dalawa ang pangunahing uri:</p>
+      <ul>
+        <li><strong>Symmetric Encryption</strong> — parehong key ang gamit sa encryption at decryption. Mabilis pero problem ang key distribution. Halimbawa: AES, DES, Caesar cipher.</li>
+        <li><strong>Asymmetric Encryption</strong> — dalawang keys: public key (pwedeng i-share) at private key (secret). Gamit ang public key para mag-encrypt, private key para mag-decrypt. Halimbawa: RSA.</li>
+      </ul>
+      <pre><code># Symmetric: same key
+# encrypt(plaintext, key) -> ciphertext
+# decrypt(ciphertext, key) -> plaintext
+
+# Asymmetric: key pair
+# encrypt(plaintext, public_key) -> ciphertext
+# decrypt(ciphertext, private_key) -> plaintext</code></pre>
+
+      <h2>SSL / TLS</h2>
+      <p>Ang SSL (Secure Sockets Layer) at TLS (Transport Layer Security) ay protocols na nagse-secure ng communication sa internet. Ginagamit ito ng HTTPS. May <strong>handshake</strong> process na nagve-verify ng identity ng server (gamit ang certificate) at nag-e-establish ng shared encryption key.</p>
+      <pre><code># TLS Handshake (simplified)
+# 1. ClientHello -> server (supports TLS 1.3, cipher suites)
+# 2. ServerHello -> client (chooses TLS version, cipher)
+# 3. Server sends certificate (public key)
+# 4. Client verifies certificate with CA
+# 5. Key exchange -> shared secret established
+# 6. Secure communication begins</code></pre>
+
+      <h2>Firewalls</h2>
+      <p>Ang firewall ay isang security device na nagmo-monitor at nagco-control ng network traffic based sa security rules. Tatlong types:</p>
+      <ul>
+        <li><strong>Packet Filter (Stateless)</strong> — tumitingin sa source/destination IP at port. Simple pero hindi naiintindihan ang context.</li>
+        <li><strong>Stateful</strong> — nagte-track ng state ng connections. Halimbawa: allowed ang incoming traffic kung response ito sa outgoing request.</li>
+        <li><strong>Application Layer</strong> — mas malalim na inspection, naiintindihan ang protocol (HTTP, FTP).</li>
+      </ul>
+
+      <h2>VPN — Virtual Private Network</h2>
+      <p>Ang VPN ay gumagawa ng <strong>encrypted tunnel</strong> sa pagitan ng dalawang devices sa public internet. Ginagamit ito para ma-access ang corporate network remotely o para i-hide ang IP address. Ang IPsec ay isang protocol suite para sa secure IP communication.</p>
+
+      <h2>Wireless Security</h2>
+      <p>Ang wireless networks ay mas vulnerable dahil ang signal ay nasa hangin. Mga security protocols:</p>
+      <ul>
+        <li><strong>WEP</strong> — old at broken. Madaling i-crack. Huwag gamitin.</li>
+        <li><strong>WPA2</strong> — mas secure. Gamit ang AES encryption. Ito ang standard ngayon.</li>
+        <li><strong>WPA3</strong> — latest. Mas mahirap i-crack, may forward secrecy.</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang encryption parang padlock. Symmetric = parehong susi ang nagbubukas at nagsasara. Asymmetric = kahit sino pwedeng magsara (public key), pero ikaw lang ang may susi para buksan (private key).
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gumamit ng WEP sa iyong Wi-Fi — madali itong i-crack in minutes. Gamitin ang WPA2 o WPA3. At huwag mag-login sa sensitive sites (banking, email) sa public Wi-Fi without VPN.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilang keys ang ginagamit ng symmetric encryption?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> One key</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Two keys</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Three keys</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang pangunahing binibigay ng TLS?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Speed</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Encryption</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Compression</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng VPN?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Blocks traffic</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Encrypts tunnel</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Filters packets</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Simple XOR Cipher</h3>
+        <p>Gumawa ng encrypt at decrypt functions gamit ang XOR cipher. Simple lang pero naiintindihan mo ang basic concept ng symmetric encryption.</p>
+        <pre><code>def encrypt(message, key):
+    encrypted = []
+    for i, char in enumerate(message):
+        key_char = key[i % len(key)]
+        encrypted.append(chr(ord(char) ^ ord(key_char)))
+    return ''.join(encrypted)
+
+def decrypt(ciphertext, key):
+    return encrypt(ciphertext, key)  # XOR is symmetric
+
+# Test
+message = "Hello World!"
+key = "secret"
+cipher = encrypt(message, key)
+decrypted = decrypt(cipher, key)
+print(f"Original: {message}")
+print(f"Encrypted: {repr(cipher)}")
+print(f"Decrypted: {decrypted}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Symmetric (AES) — same key; Asymmetric (RSA) — public/private key pair</li>
+        <li>SSL/TLS — secures HTTP into HTTPS; certificate-based handshake</li>
+        <li>Firewalls — packet filter, stateful, application layer</li>
+        <li>VPN — encrypted tunnel over public internet</li>
+        <li>Wireless: WEP (broken), WPA2 (current), WPA3 (latest)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/network-security/" target="_blank">GeeksforGeeks: Network Security</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0202: Searching Algorithms</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Searching Algorithms</h1>
+      <p><em>Paano maghanap ng elemento sa maraming data.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-implement ang linear at binary search, at ma-analyze ang complexity.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Linear Search</h2>
+      <p>Ang <strong>linear search</strong> ay ang pinakasimpleng paraan ng paghahanap: tignan ang bawat elemento isa-isa hanggang makita ang target. Ito ay <strong>O(n)</strong> — kung 1 million items, posibleng 1 million steps.</p>
+
+      <p>Advantage: gumagana ito kahit <strong>hindi naka-sort</strong> ang data. Disadvantage: mabagal para sa malalaking datasets.</p>
+
+      <pre><code>def linear_search(arr, target):
+    """Return index ng target, o -1 kung wala."""
+    for i, value in enumerate(arr):
+        if value == target:
+            return i
+    return -1
+
+# Test
+data = [5, 3, 8, 1, 9, 2]
+print(linear_search(data, 8))   # 2
+print(linear_search(data, 10))  # -1
+
+# Worst-case: target nasa dulo o wala -> n steps
+# Best-case: target nasa simula -> 1 step
+# Average: n/2 steps -> O(n)</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Binary Search</h2>
+      <p>Ang <strong>binary search</strong> ay mas matalinong paraan, pero may requirement: <strong>dapat naka-sort ang data</strong>. Gumagana ito sa pamamagitan ng paulit-ulit na paghahati ng search space sa kalahati.</p>
+
+      <p>Algorithm:</p>
+      <ol>
+        <li>Hanapin ang middle element</li>
+        <li>Kung match, i-return ang index</li>
+        <li>Kung target > middle, i-discard ang left half, mag-focus sa right</li>
+        <li>Kung target < middle, i-discard ang right half, mag-focus sa left</li>
+        <li>Ulitin hanggang mahanap o maubos ang search space</li>
+      </ol>
+
+      <p>Complexity: <strong>O(log n)</strong> — sa bawat step, nahahati ang search space. Para sa 1 million items, ~20 steps lang!</p>
+
+      <pre><code>def binary_search_iterative(arr, target):
+    """Iterative binary search — O(log n)."""
+    left, right = 0, len(arr) - 1
+
+    while left <= right:
+        mid = (left + right) // 2
+
+        if arr[mid] == target:
+            return mid
+        elif arr[mid] < target:
+            left = mid + 1  # i-discard ang left
+        else:
+            right = mid - 1  # i-discard ang right
+
+    return -1
+
+# Test — dapat sorted ang data
+sorted_data = [1, 2, 3, 5, 8, 9]
+print(binary_search_iterative(sorted_data, 8))  # 4
+print(binary_search_iterative(sorted_data, 4))  # -1</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Isipin mo ang binary search na parang paghahanap ng salita sa diksyunaryo. Hindi mo binabasa isa-isa — binubuksan mo sa gitna, titingnan kung nasa unahan o likuran ang salita, at paulit-ulit hanggang makita."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Recursive Binary Search</h2>
+      <p>Ang binary search ay natural na na-i-implement gamit ang recursion:</p>
+      <pre><code>def binary_search_recursive(arr, target, left, right):
+    """Recursive binary search."""
+    if left > right:
+        return -1  # base case: wala na
+
+    mid = (left + right) // 2
+
+    if arr[mid] == target:
+        return mid
+    elif arr[mid] < target:
+        return binary_search_recursive(arr, target, mid + 1, right)
+    else:
+        return binary_search_recursive(arr, target, left, mid - 1)
+
+# Wrapper para hindi na mag-pass ng left/right
+def search(arr, target):
+    return binary_search_recursive(arr, target, 0, len(arr) - 1)
+
+data = [1, 3, 5, 7, 9, 11, 13]
+print(search(data, 7))   # 3
+print(search(data, 2))   # -1</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Comparison: Linear vs Binary</h2>
+      <table>
+        <tr>
+          <th>Katangian</th>
+          <th>Linear Search</th>
+          <th>Binary Search</th>
+        </tr>
+        <tr>
+          <td>Requirement</td>
+          <td>Wala</td>
+          <td>Sorted data</td>
+        </tr>
+        <tr>
+          <td>Time Complexity</td>
+          <td>O(n)</td>
+          <td>O(log n)</td>
+        </tr>
+        <tr>
+          <td>Best Case</td>
+          <td>O(1) — nasa simula</td>
+          <td>O(1) — nasa gitna</td>
+        </tr>
+        <tr>
+          <td>Worst Case</td>
+          <td>O(n) — nasa dulo o wala</td>
+          <td>O(log n)</td>
+        </tr>
+        <tr>
+          <td>Space (iterative)</td>
+          <td>O(1)</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td>Space (recursive)</td>
+          <td>O(1)</td>
+          <td>O(log n) — call stack</td>
+        </tr>
+      </table>
+
+      <p><strong>Kailan gagamitin ang linear search?</strong></p>
+      <ul>
+        <li>Maliit lang ang data (< 100 items)</li>
+        <li>Hindi naka-sort ang data at hindi pwedeng i-sort</li>
+        <li>Isang beses lang mag-se-search</li>
+      </ul>
+
+      <p><strong>Kailan gagamitin ang binary search?</strong></p>
+      <ul>
+        <li>Malaki ang data at naka-sort na</li>
+        <li>Maraming beses mag-se-search sa parehong dataset (i-sort once, search many times)</li>
+      </ul>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gumamit ng binary search sa UNSORTED data. Hindi ito gagana at magre-return ng maling resulta. Kung hindi naka-sort, i-sort muna (O(n log n)) o gumamit ng linear search.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang requirement para gumana ang binary search?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Dapat naka-format bilang string</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Dapat walang duplicates</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Dapat sorted (naka-ayos) ang data</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang worst-case time complexity ng linear search?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> O(n)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> O(log n)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> O(1)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ilang steps ang kailangan ng binary search para sa 1,000,000 items?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> 1,000,000 steps</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Mga 20 steps (log2 ng 1M)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> 500,000 steps</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Binary Search Comparison</h3>
+        <p>I-implement ang binary search gamit ang iterative at recursive approach. I-compare ang kanilang speed.</p>
+        <ul>
+          <li>I-implement ang <code>binary_search_iterative</code> at <code>binary_search_recursive</code></li>
+          <li>Gumawa ng sorted list ng 1,000,000 integers</li>
+          <li>I-time ang bawat implementation para hanapin ang target nasa dulo ng list</li>
+          <li>I-print ang results at obserbahan kung alin ang mas mabilis</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li><strong>Linear search</strong> — O(n), walang requirement, pwedeng hindi naka-sort</li>
+        <li><strong>Binary search</strong> — O(log n), kailangan sorted data</li>
+        <li>Ang binary search ay paulit-ulit na hinahati ang search space</li>
+        <li>Pwedeng i-implement ang binary search bilang <strong>iterative</strong> (loop) o <strong>recursive</strong></li>
+        <li>Para sa malalaking datasets at multiple searches, mas maganda ang binary search</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/binary-search/" target="_blank">GeeksforGeeks: Binary Search</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'c', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

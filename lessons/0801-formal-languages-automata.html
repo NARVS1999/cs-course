@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0801: Formal Languages & Automata</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Formal Languages & Automata</h1>
+      <p><em>Abstract machines na tumatanggap o nagre-reject ng strings.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang finite automata at regular languages.
+      </div>
+
+      <h2>Formal Language</h2>
+      <p>Ang formal language ay isang set ng strings sa ibabaw ng isang alphabet (Σ). Ang <strong>alphabet</strong> ay isang finite set ng symbols (hal. Σ = {0, 1}). Ang <strong>string</strong> ay sequence ng symbols (hal. "0101"). Ang <strong>language</strong> ay isang set ng strings (hal. L = {strings na may even number of 1s}).</p>
+
+      <h2>Finite Automata</h2>
+      <p>Ang finite automaton ay isang abstract machine na may finite number ng states. May dalawang types:</p>
+      <ul>
+        <li><strong>DFA (Deterministic Finite Automaton)</strong> — para sa bawat state at input symbol, iisa lang ang transition. Deterministic — walang choices.</li>
+        <li><strong>NFA (Nondeterministic Finite Automaton)</strong> — pwedeng maraming transitions para sa iisang input. Pwedeng may ε (epsilon) moves na walang binabasang input.</li>
+      </ul>
+
+      <h2>DFA Components</h2>
+      <pre><code># DFA = (Q, Σ, δ, q0, F)
+# Q  = set of states        {q0, q1, q2}
+# Σ  = input alphabet       {0, 1}
+# δ  = transition function  δ(q, symbol) -> next state
+# q0 = start state          q0
+# F  = set of accept states {q2}
+
+# Example: DFA na tumatanggap ng strings na nagtatapos sa "01"
+#        0       1
+# q0 -> q0  ->  q1
+# q1 -> q2  ->  q1
+# q2 -> q0  ->  q1</code></pre>
+
+      <h2>NFA to DFA Conversion</h2>
+      <p>Ang bawat NFA ay pwedeng i-convert sa DFA gamit ang <strong>subset construction</strong>. Ang states ng DFA ay subsets (power set) ng NFA states. Sa worst case, kung ang NFA ay may n states, ang DFA ay maaaring magkaroon ng 2^n states.</p>
+
+      <h2>Regular Expressions</h2>
+      <p>Ang regular expressions ay pattern matching language na equivalent sa finite automata. Anumang language na pwedeng idescribe ng regular expression ay pwedeng i-recognize ng finite automaton (at vice versa).</p>
+      <pre><code># Regular Expression Examples
+# a*         -> zero or more a's
+# a|b        -> either a or b
+# a(b|c)*    -> a followed by any mix of b and c
+# (01)*      -> any number of "01" repetitions</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang DFA parang vending machine. Nagse-start sa "waiting for money" state. Kapag naglagay ka ng barya, nagte-transition sa "enough money" state. Kapag pumili ka ng product, nagte-transition sa "dispensing" state. Deterministic — alam mo kung anong mangyayari sa bawat input.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag malito: ang DFA ay may EXACTLY isang transition per input symbol per state. Ang NFA ay pwedeng magkaroon ng 0, 1, o maraming transitions. Ito ang main difference.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilang transitions per input ang DFA?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Isa lang</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Multiple</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Zero</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ino-describe ng regular expression?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Context-free language</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Regular language</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> All languages</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang pwedeng magkaroon ang NFA na wala sa DFA?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> One transition per input</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Epsilon moves</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> No states</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: DFA Simulator</h3>
+        <p>Gumawa ng DFA simulator sa Python. Mag-define ng states, alphabet, transition table, at i-check kung tanggap ang isang string.</p>
+        <pre><code>class DFA:
+    def __init__(self, states, alphabet, transitions, start, accepts):
+        self.states = states
+        self.alphabet = alphabet
+        self.transitions = transitions  # dict: (state, symbol) -> state
+        self.start = start
+        self.accepts = accepts
+
+    def accepts(self, string):
+        current = self.start
+        for symbol in string:
+            if symbol not in self.alphabet:
+                return False
+            current = self.transitions[(current, symbol)]
+        return current in self.accepts
+
+# DFA na tumatanggap ng strings na may even number ng 1s
+transitions = {
+    ('even', '0'): 'even',
+    ('even', '1'): 'odd',
+    ('odd', '0'): 'odd',
+    ('odd', '1'): 'even'
+}
+dfa = DFA({'even', 'odd'}, {'0', '1'}, transitions, 'even', {'even'})
+
+tests = ["", "0", "1", "11", "101", "111"]
+for t in tests:
+    print(f"'{t}' -> {'ACCEPT' if dfa.accepts(t) else 'REJECT'}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Formal language — set ng strings sa ibabaw ng alphabet Σ</li>
+        <li>DFA — deterministic, iisang transition per input per state</li>
+        <li>NFA — nondeterministic, pwedeng multiple transitions at ε moves</li>
+        <li>NFA to DFA — subset construction; potential 2^n states</li>
+        <li>Regular expressions — equivalent to finite automata</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/introduction-of-finite-automata/" target="_blank">GeeksforGeeks: Finite Automata</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

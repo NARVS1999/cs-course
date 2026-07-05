@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0406: File Systems</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>File Systems</h1>
+      <p><em>Paano nag-o-organize ng files ang OS sa disk.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang file system concepts at allocation methods.
+      </div>
+
+      <h2>File Concepts</h2>
+      <p>Ang <strong>file</strong> ay isang named collection ng related data na naka-store sa secondary storage. Ang bawat file ay may: <strong>name</strong> at <strong>path</strong> (location), <strong>extension</strong> (.txt, .py, .jpg), at <strong>attributes</strong> (size, permissions, timestamps — created, modified, accessed). Ang file ay ang basic unit ng storage sa OS.</p>
+
+      <h2>Directory Structures</h2>
+      <p>Ang directories ay nag-o-organize ng files sa hierarchy:</p>
+      <ul>
+        <li><strong>Single-Level</strong> — lahat ng files nasa iisang directory (simple pero walang organization, name conflicts)</li>
+        <li><strong>Two-Level</strong> — bawat user ay may sariling directory (separate name spaces)</li>
+        <li><strong>Tree-Structured</strong> — hierarchical, may subdirectories (modern file systems — Linux, Windows)</li>
+        <li><strong>Acyclic Graph</strong> — tree + shared files/directories via links (hard links, symbolic links)</li>
+      </ul>
+
+      <h2>Allocation Methods</h2>
+      <p>Paano mag-allocate ng disk space para sa files:</p>
+      <ul>
+        <li><strong>Contiguous Allocation</strong> — isang continuous block ng disk. Mabilis para sa sequential access. Pero may external fragmentation at kailangan malaman ang file size in advance.</li>
+        <li><strong>Linked Allocation</strong> — files ay naka-link na listahan ng blocks. Walang fragmentation, pero mabagal para sa random access (kailangan i-traverse ang list).</li>
+        <li><strong>Indexed Allocation</strong> — may index block na naglalaman ng pointers sa lahat ng data blocks. Maganda para sa random access, maliit na overhead.</li>
+      </ul>
+      <pre><code># Simulating indexed allocation
+class IndexedAllocation:
+    def __init__(self, disk_size):
+        self.disk = [None] * disk_size
+        self.free_blocks = set(range(disk_size))
+
+    def allocate_file(self, name, size):
+        if len(self.free_blocks) < size + 1:
+            return False  # Not enough space
+        index_block = self.free_blocks.pop()
+        data_blocks = []
+        for _ in range(size):
+            block = self.free_blocks.pop()
+            data_blocks.append(block)
+        self.disk[index_block] = (name, data_blocks)
+        return True
+
+    def read_file(self, index_block):
+        entry = self.disk[index_block]
+        if entry:
+            name, blocks = entry
+            return f"{name}: blocks {blocks}"
+        return None</code></pre>
+
+      <h2>Free Space Management</h2>
+      <p>Kailangan i-track ng file system kung aling blocks ang available. Dalawang common methods:</p>
+      <ul>
+        <li><strong>Bitmap</strong> — array of bits (1 = free, 0 = used). Simple at efficient para sa sunod-sunod na allocation.</li>
+        <li><strong>Free List</strong> — linked list ng free blocks. Walang extra overhead pero hindi cache-friendly.</li>
+      </ul>
+
+      <h2>Journaling</h2>
+      <p>Ang <strong>journaling</strong> ay technique para sa crash recovery. Bago i-apply ang changes sa disk, isinusulat muna ang operations sa isang <strong>journal</strong> (log). Kapag nag-crash ang system, sa reboot ay titingnan ang journal para malaman kung may incomplete operations — either i-complete o i-undo. Ito ang ginagamit ng ext3, ext4 (Linux), at NTFS (Windows). Ang <strong>journaling modes</strong>: writeback (metadata lang), ordered (metadata + data, pero data muna bago journal), at data (full journaling).</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang ext4 ay may "extents" — malaking contiguous blocks na ine-allocate nang isang beses para mabawasan ang fragmentation.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang hard link ay hindi nagco-copy ng file — dalawang pangalan lang na naka-point sa parehong inode. Ang soft link (symlink) naman ay pointer sa path.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang problema ng contiguous allocation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> fragmentation</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> mabagal</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> complex</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ginagamit ng indexed allocation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> linked list</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> index block</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> bitmap</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Para saan ang journaling?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> bilis</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> crash recovery</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> security</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Simple File System Simulator</h3>
+        <p>Simulate a simple file system in Python — directories, files, block allocation using bitmap.</p>
+        <ul>
+          <li>Implement a Disk class with bitmap free space management</li>
+          <li>Implement a FileSystem class with directories and files</li>
+          <li>Support create_file, delete_file, list_directory</li>
+          <li>Use contiguous or indexed allocation for file storage</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>File concepts: name, path, extension, attributes (size, permissions, timestamps)</li>
+        <li>Directory structures: single-level → two-level → tree → acyclic graph</li>
+        <li>Allocation methods: contiguous (fast, fragmented), linked (no frag, slow random), indexed (fast random, small overhead)</li>
+        <li>Free space: bitmap (bits) vs free list (linked list)</li>
+        <li>Journaling: logs changes before applying, crash recovery (ext3/4, NTFS)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/file-systems-in-operating-system/" target="_blank">GeeksforGeeks — File Systems</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

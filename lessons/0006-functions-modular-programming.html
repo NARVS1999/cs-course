@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0006: Functions & Modular Programming</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Functions & Modular Programming</h1>
+      <p><em>Hatiin ang code sa reusable na mga piraso — DRY (Don't Repeat Yourself).</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Matutunan kung paano gumawa ng functions, magpasa ng parameters, mag-return ng values, at maunawaan ang basic recursion.
+      </div>
+
+      <h2>Bakit Kailangan ng Functions?</h2>
+      <p>Isipin mo na gusto mong mag-print ng greeting sa 10 iba't ibang lugar sa iyong program. Kung walang functions, kailangan mong i-type ang code na 'yun nang 10 beses. Kapag may functions, <strong>isang beses mo lang didefine, tapos tatawagin mo lang whenever kailangan</strong>.</p>
+
+      <div class="tip">
+        <strong>Taglish</strong>
+        "Functions para hindi paulit-ulit ang code — isang tawag lang, tapos reuse. DRY principle: Don't Repeat Yourself."
+      </div>
+
+      <h2>Pagde-define at Pagtawag ng Function</h2>
+      <p>Gamit ang keyword na <code>def</code>:</p>
+
+      <pre><code># Define ang function
+def greet():
+    print("Hello! Welcome to CS!")
+
+# Tawagin ang function
+greet()  # Output: Hello! Welcome to CS!</code></pre>
+
+      <h2>Parameters at Arguments</h2>
+      <p>Pwedeng mag-accept ng input ang functions para maging mas flexible:</p>
+
+      <pre><code>def greet(name):
+    print(f"Hello, {name}! Welcome to CS!")
+
+greet("Juan")   # Output: Hello, Juan! Welcome to CS!
+greet("Maria")  # Output: Hello, Maria! Welcome to CS!</code></pre>
+
+      <p>Pwedeng multiple parameters:</p>
+      <pre><code>def introduce(name, age):
+    print(f"Ako si {name} at {age} taong gulang.")
+
+introduce("Juan", 18)
+introduce(age=20, name="Maria")  # Pwede ring named arguments</code></pre>
+
+      <h2>Return Values</h2>
+      <p>Pwedeng magpadala ng value pabalik ang function gamit ang <code>return</code>:</p>
+      <pre><code>def add(a, b):
+    result = a + b
+    return result
+
+sum_result = add(5, 3)
+print(sum_result)  # Output: 8
+
+# Pwede ring diretso:
+print(add(10, 20))  # Output: 30</code></pre>
+
+      <div class="info">
+        <strong>return vs print</strong>
+        Ang <code>return</code> ay nagbibigay ng value na pwedeng i-save sa variable o gamitin sa ibang computation. Ang <code>print</code> ay nagdi-display lang sa screen — hindi nito binibigyan ng value ang tumawag.
+      </div>
+
+      <h2>Default Parameters</h2>
+      <p>Pwedeng magbigay ng default value para hindi required ang parameter:</p>
+      <pre><code>def greet(name="Kaibigan"):
+    print(f"Hello, {name}!")
+
+greet()          # Output: Hello, Kaibigan!
+greet("Juan")    # Output: Hello, Juan!</code></pre>
+
+      <h2>Scope ng Variables</h2>
+      <p>Ang variable na gawa sa loob ng function ay <strong>local</strong> — hindi ito accessible sa labas:</p>
+      <pre><code>def my_func():
+    x = 10  # local variable
+    print(x)
+
+my_func()   # Output: 10
+print(x)    # Error! NameError: name 'x' is not defined</code></pre>
+
+      <p>Ang variable na gawa sa labas ng lahat ng functions ay <strong>global</strong>:</p>
+      <pre><code>y = 20  # global variable
+
+def show():
+    print(y)  # Pwedeng i-access ang global
+
+show()      # Output: 20
+print(y)    # Output: 20
+</code></pre>
+
+      <h2>Recursion — Function na Tumatawag sa Sarili</h2>
+      <p>Ang <strong>recursion</strong> ay kapag ang function ay tumatawag sa sarili nito. Dapat laging may <strong>base case</strong> para hindi mag-infinite loop.</p>
+
+      <pre><code>def countdown(n):
+    if n <= 0:      # Base case
+        print("Go!")
+    else:
+        print(n)
+        countdown(n - 1)  # Recursive call
+
+countdown(3)
+# Output:
+# 3
+# 2
+# 1
+# Go!</code></pre>
+
+      <p><strong>Classic example — Factorial:</strong></p>
+      <pre><code>def factorial(n):
+    if n <= 1:      # Base case: factorial(1) = 1
+        return 1
+    else:
+        return n * factorial(n - 1)  # Recursive case
+
+print(factorial(5))  # Output: 120 (5*4*3*2*1)</code></pre>
+
+      <div class="warning">
+        <strong>Recursion Warning</strong>
+        Kung walang base case ang recursion, mauubos ang memory at mag-ca-cause ito ng <strong>stack overflow</strong>. Laging siguraduhin na may condition na magte-terminate sa recursion.
+      </div>
+
+      <h2>Modular Programming</h2>
+      <p>Ang modular programming ay ang paghahati ng code sa <strong>modules</strong> (separate files). Sa Python, ang bawat <code>.py</code> file ay pwedeng maging module na ini-import sa ibang file:</p>
+
+      <pre><code># File: math_utils.py
+def add(a, b):
+    return a + b
+
+def multiply(a, b):
+    return a * b</code></pre>
+
+      <pre><code># File: main.py
+import math_utils
+
+print(math_utils.add(5, 3))       # Output: 8
+print(math_utils.multiply(5, 3))  # Output: 15</code></pre>
+
+      <p>Ito ang pundasyon ng pag-oorganisa ng malalaking programs — isa ito sa pinaka-importanteng kasanayan sa software engineering.</p>
+
+      <h2>Building a Calculator with Functions</h2>
+      <pre><code>def add(a, b): return a + b
+def subtract(a, b): return a - b
+def multiply(a, b): return a * b
+def divide(a, b):
+    if b == 0:
+        return "Error: Division by zero"
+    return a / b
+
+# Main program
+num1 = float(input("Enter first number: "))
+num2 = float(input("Enter second number: "))
+op = input("Enter operator (+, -, *, /): ")
+
+if op == "+":
+    print(f"Result: {add(num1, num2)}")
+elif op == "-":
+    print(f"Result: {subtract(num1, num2)}")
+elif op == "*":
+    print(f"Result: {multiply(num1, num2)}")
+elif op == "/":
+    print(f"Result: {divide(num1, num2)}")
+else:
+    print("Invalid operator")</code></pre>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong keyword ang ginagamit para mag-define ng function sa Python?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> function</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> def</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> func</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang output ng <code>factorial(4)</code>?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 16</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 24</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 10</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang tawag kapag ang function ay tumatawag sa sarili nito?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Loop</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Recursion</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Iteration</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Temperature Converter</h3>
+        <p>Gumawa ng program na may functions para mag-convert ng temperature:</p>
+        <ul>
+          <li><code>celsius_to_fahrenheit(c)</code></li>
+          <li><code>fahrenheit_to_celsius(f)</code></li>
+        </ul>
+        <p>Formula: <code>F = C * 9/5 + 32</code></p>
+        <p>Gamitin ang functions sa isang program na nagtatanong sa user kung ano ang gustong i-convert.</p>
+      </div>
+
+      <h2>Phase 0 Summary</h2>
+      <div class="info">
+        <strong>Tapos na ang Phase 0!</strong>
+        <p>Sa anim na lessons na ito, natutunan mo ang:</p>
+        <ul>
+          <li>Ano ang Computer Science at ang iba't ibang branches nito</li>
+          <li>Computational Thinking — decomposition, patterns, abstraction, algorithms</li>
+          <li>Pag-setup ng Python at VS Code</li>
+          <li>Variables, data types, at operators</li>
+          <li>Control flow — conditionals at loops</li>
+          <li>Functions, modular programming, at recursion</li>
+        </ul>
+        <p>Next up: <strong>Phase 1 — Data Structures!</strong> Dito mo matututunan kung paano mag-ayos at mag-manage ng maraming data efficiently.</p>
+      </div>
+
+      <h2>Summary (Lesson 6)</h2>
+      <ul>
+        <li><code>def</code> para mag-define ng function</li>
+        <li>Parameters para mag-input, <code>return</code> para mag-output</li>
+        <li>Local scope (sa loob ng function) vs global scope (sa buong program)</li>
+        <li>Recursion = function na tumatawag sa sarili, dapat may base case</li>
+        <li>Modular programming = paghahati ng code sa multiple files (modules)</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Bago tayo pumunta sa Phase 1, gusto mo bang balikan ang kahit anong topic sa Phase 0? Pwedeng magtanong anytime!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.python.org/3/tutorial/controlflow.html#defining-functions" target="_blank">Python Official Tutorial — Defining Functions</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

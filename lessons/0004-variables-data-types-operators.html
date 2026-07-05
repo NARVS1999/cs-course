@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0004: Variables, Data Types & Operators</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Variables, Data Types & Operators</h1>
+      <p><em>Paano mag-imbak at mag-manipulate ng data sa Python.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang mga pangunahing data types sa Python, kung paano gumamit ng variables, at kung paano i-manipulate ang data gamit ang operators.
+      </div>
+
+      <h2>Variables — Mga Lalagyan ng Data</h2>
+      <p>Ang <strong>variable</strong> ay parang box na may pangalan — naglalaman ito ng value na pwedeng magbago.</p>
+
+      <pre><code>name = "Juan"
+age = 18
+is_student = True</code></pre>
+
+      <p>Sa Python, hindi mo kailangang sabihin kung anong type ng data ang laman — <strong>dynamic typing</strong> ang tawag diyan. Awtomatikong dedetect ng Python kung anong type ang value.</p>
+
+      <div class="tip">
+        <strong>Rules sa Variables</strong>
+        <ul>
+          <li>Pwedeng maglaman ng letters, numbers, at underscores</li>
+          <li>Dapat magsimula sa letter o underscore (hindi sa number)</li>
+          <li>Case-sensitive — <code>name</code> at <code>Name</code> ay magkaiba</li>
+          <li>Hindi pwedeng gumamit ng Python reserved words (e.g., <code>if</code>, <code>for</code>, <code>while</code>)</li>
+        </ul>
+      </div>
+
+      <h2>Primitive Data Types</h2>
+
+      <table>
+        <tr>
+          <th>Type</th>
+          <th>Halimbawa</th>
+          <th>Description</th>
+        </tr>
+        <tr>
+          <td><code>int</code></td>
+          <td><code>42</code>, <code>-10</code>, <code>0</code></td>
+          <td>Whole numbers (buong numero)</td>
+        </tr>
+        <tr>
+          <td><code>float</code></td>
+          <td><code>3.14</code>, <code>-0.5</code>, <code>2.0</code></td>
+          <td>Decimal numbers (may punto)</td>
+        </tr>
+        <tr>
+          <td><code>str</code></td>
+          <td><code>"Hello"</code>, <code>'Juan'</code></td>
+          <td>Text — pwedeng single o double quotes</td>
+        </tr>
+        <tr>
+          <td><code>bool</code></td>
+          <td><code>True</code>, <code>False</code></td>
+          <td>Logic values — tumpak o hindi</td>
+        </tr>
+        <tr>
+          <td><code>NoneType</code></td>
+          <td><code>None</code></td>
+          <td>Walang value / null</td>
+        </tr>
+      </table>
+
+      <p>Gamitin ang <code>type()</code> function para malaman ang type ng isang variable:</p>
+      <pre><code>age = 18
+print(type(age))  # Output: &lt;class 'int'&gt;
+
+name = "Juan"
+print(type(name))  # Output: &lt;class 'str'&gt;</code></pre>
+
+      <h2>Type Conversion</h2>
+      <p>Pwedeng mag-convert mula sa isang type papunta sa iba:</p>
+      <pre><code>age_str = "18"
+age_int = int(age_str)      # "18" -> 18
+price = 3.14
+price_int = int(price)      # 3.14 -> 3 (truncated!)
+age_float = float(age_int)  # 18 -> 18.0
+is_happy = bool(1)          # 1 -> True
+is_sad = bool(0)            # 0 -> False</code></pre>
+
+      <h2>Input at Output</h2>
+      <p>Gamit ang <code>input()</code>, pwedeng magtanong sa user at i-save ang sagot:</p>
+      <pre><code>name = input("Ano ang pangalan mo? ")
+print("Kumusta, " + name + "!")
+print(f"Hello {name}, welcome to CS!")  # f-string (mas moderno)</code></pre>
+
+      <p>Mapapansin mo ang dalawang paraan ng pagsasama ng text at variables:</p>
+      <ul>
+        <li><strong>Concatenation</strong> — gamit ang <code>+</code> operator</li>
+        <li><strong>f-strings</strong> — gamit ang <code>f"..."</code> at <code>{variable}</code> (mas madali at recommended)</li>
+      </ul>
+
+      <div class="warning">
+        <strong>Common Error</strong>
+        Tandaan: ang <code>input()</code> ay laging nagre-return ng STRING. Kung gusto mo ng number, kailangan mong i-convert: <code>int(input("..."))</code>
+      </div>
+
+      <h2>Operators</h2>
+
+      <h3>Arithmetic Operators</h3>
+      <table>
+        <tr><th>Operator</th><th>Ginagawa</th><th>Example</th><th>Result</th></tr>
+        <tr><td><code>+</code></td><td>Addition</td><td><code>5 + 3</code></td><td><code>8</code></td></tr>
+        <tr><td><code>-</code></td><td>Subtraction</td><td><code>5 - 3</code></td><td><code>2</code></td></tr>
+        <tr><td><code>*</code></td><td>Multiplication</td><td><code>5 * 3</code></td><td><code>15</code></td></tr>
+        <tr><td><code>/</code></td><td>Division (float)</td><td><code>5 / 3</code></td><td><code>1.666...</code></td></tr>
+        <tr><td><code>//</code></td><td>Integer division</td><td><code>5 // 3</code></td><td><code>1</code></td></tr>
+        <tr><td><code>%</code></td><td>Modulo (remainder)</td><td><code>5 % 3</code></td><td><code>2</code></td></tr>
+        <tr><td><code>**</code></td><td>Exponent</td><td><code>5 ** 3</code></td><td><code>125</code></td></tr>
+      </table>
+
+      <h3>Comparison Operators</h3>
+      <table>
+        <tr><th>Operator</th><th>Ginagawa</th><th>Example</th><th>Result</th></tr>
+        <tr><td><code>==</code></td><td>Equal</td><td><code>5 == 3</code></td><td><code>False</code></td></tr>
+        <tr><td><code>!=</code></td><td>Not equal</td><td><code>5 != 3</code></td><td><code>True</code></td></tr>
+        <tr><td><code>&gt;</code></td><td>Greater than</td><td><code>5 &gt; 3</code></td><td><code>True</code></td></tr>
+        <tr><td><code>&lt;</code></td><td>Less than</td><td><code>5 &lt; 3</code></td><td><code>False</code></td></tr>
+        <tr><td><code>&gt;=</code></td><td>Greater or equal</td><td><code>5 &gt;= 5</code></td><td><code>True</code></td></tr>
+        <tr><td><code>&lt;=</code></td><td>Less or equal</td><td><code>5 &lt;= 3</code></td><td><code>False</code></td></tr>
+      </table>
+
+      <h3>Logical Operators</h3>
+      <table>
+        <tr><th>Operator</th><th>Ginagawa</th><th>Example</th><th>Result</th></tr>
+        <tr><td><code>and</code></td><td>Parehong dapat True</td><td><code>True and False</code></td><td><code>False</code></td></tr>
+        <tr><td><code>or</code></td><td>Kahit isa lang True</td><td><code>True or False</code></td><td><code>True</code></td></tr>
+        <tr><td><code>not</code></td><td>Baligtarin ang Boolean</td><td><code>not True</code></td><td><code>False</code></td></tr>
+      </table>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong data type ang lalabas sa <code>type(3.14)</code>?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> int</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> float</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> str</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang output ng <code>10 % 3</code>?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 3.333</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 1</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 3</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang tamang paraan para mag-convert ng string na "25" sa integer?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> integer("25")</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> str(25)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> int("25")</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Practice: Simple Calculator</h3>
+        <p>Gumawa ng program na:</p>
+        <ol>
+          <li>Nagta-tanong ng dalawang numero sa user</li>
+          <li>I-print ang sum, difference, product, at quotient</li>
+        </ol>
+        <p><strong>Hint:</strong> Gamitin ang <code>int(input(...))</code> para makakuha ng number mula sa user.</p>
+        <pre><code>num1 = int(input("Enter first number: "))
+num2 = int(input("Enter second number: "))
+print(f"Sum: {num1 + num2}")
+print(f"Difference: {num1 - num2}")
+print(f"Product: {num1 * num2}")
+print(f"Quotient: {num1 / num2}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Variables ay lalagyan ng data — dynamic typing sa Python</li>
+        <li>Primitive types: <code>int</code>, <code>float</code>, <code>str</code>, <code>bool</code>, <code>NoneType</code></li>
+        <li>Gamitin ang <code>type()</code> para malaman ang type ng variable</li>
+        <li>Arithmetic (<code>+ - * / // % **</code>), Comparison (<code>== != &lt; &gt;</code>), at Logical (<code>and or not</code>) operators</li>
+        <li><code>input()</code> para kumuha ng user input, <code>print()</code> para mag-output</li>
+      </ul>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Kung gusto mo mag-eksperimento, i-open ang Python sa interactive mode: i-type lang ang <code>python</code> sa terminal at subukan ang iba't ibang operators.
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://docs.python.org/3/tutorial/introduction.html" target="_blank">Python Official Tutorial — Numbers at Strings</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct!';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

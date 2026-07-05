@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0303: CPU Architecture</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>CPU Architecture</h1>
+      <p><em>Ang utak ng computer — kumukuha, nagde-decode, at nag-e-execute.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang CPU components at ang instruction cycle.
+      </div>
+
+      <h2>Von Neumann Architecture</h2>
+      <p>Ang <strong>Von Neumann architecture</strong> ay ang foundational design ng karamihan ng modern computers. Ang pangunahing idea: iisang memory space para sa parehong <strong>data</strong> at <strong>instructions</strong>. Ito ay binubuo ng: CPU (Control Unit + ALU + Registers), Memory, Input/Output, at Bus system (data bus, address bus, control bus). Ang tawag sa "stored-program concept" — ang program at data ay nasa iisang memory.</p>
+
+      <h2>CPU Components</h2>
+      <p>Ang CPU ay may tatlong pangunahing components:</p>
+      <ul>
+        <li><strong>ALU (Arithmetic Logic Unit)</strong> — gumagawa ng arithmetic operations (ADD, SUB) at logic operations (AND, OR, NOT)</li>
+        <li><strong>Control Unit</strong> — nagde-decode ng instructions at nag-o-orchestrate ng data flow sa pagitan ng CPU, memory, at I/O</li>
+        <li><strong>Registers</strong> — mabilis na storage sa loob ng CPU: PC (Program Counter — address ng next instruction), IR (Instruction Register — current instruction), ACC (Accumulator — temporary results), at general-purpose registers</li>
+      </ul>
+      <pre><code># Simulating CPU registers
+class CPU:
+    def __init__(self):
+        self.PC = 0      # Program Counter
+        self.IR = 0      # Instruction Register
+        self.ACC = 0     # Accumulator
+        self.registers = [0] * 8  # General purpose
+
+    def __str__(self):
+        return f"PC={self.PC}, IR={self.IR}, ACC={self.ACC}"</code></pre>
+
+      <h2>Instruction Cycle</h2>
+      <p>Ang CPU ay umiikot sa tatlong hakbang:</p>
+      <ul>
+        <li><strong>Fetch</strong> — kumuha ng instruction mula sa memory address na nasa PC, i-load sa IR, tapos i-increment ang PC</li>
+        <li><strong>Decode</strong> — i-interpret ng Control Unit ang instruction sa IR (ano ang opcode at operands)</li>
+        <li><strong>Execute</strong> — gawin ang operation (e.g., ALU computes, memory read/write)</li>
+      </ul>
+      <pre><code># Instruction cycle steps
+def fetch(cpu, memory):
+    cpu.IR = memory[cpu.PC]
+    cpu.PC += 1
+    return cpu.IR
+
+def decode(instruction):
+    opcode = instruction >> 4
+    operand = instruction & 0x0F
+    return opcode, operand
+
+def execute(cpu, opcode, operand):
+    if opcode == 0x01:  # LOAD
+        cpu.ACC = operand
+    elif opcode == 0x02:  # ADD
+        cpu.ACC += operand
+    elif opcode == 0x03:  # STORE
+        cpu.registers[operand] = cpu.ACC</code></pre>
+
+      <h2>Pipelining</h2>
+      <p>Ang <strong>pipelining</strong> ay technique kung saan nag-o-overlap ang fetch, decode, at execute ng iba't ibang instructions. Habang nag-e-execute ang isang instruction, magfa-fetch na ng susunod. Parang assembly line — mas maraming instructions ang natatapos sa bawat clock cycle. Pero may <strong>hazards</strong> (data dependency, branch) na pwedeng mag-stall ng pipeline.</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Isipin ang PC (Program Counter) bilang bookmarks sa isang libro — sinasabi nito kung saang page (memory address) ka kasalukuyang nagbabasa.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang "Von Neumann bottleneck" ay ang limitadong bandwidth sa pagitan ng CPU at memory — parehong data at instructions ay dumadaan sa iisang bus.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ginagawa ng ALU?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> arithmetic at logic operations</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> kumukuha ng instructions</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> nag-store ng data</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang laman ng PC (Program Counter) register?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> kasalukuyang instruction</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> address ng next instruction</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> resulta ng computation</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng pipelining?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> pinapabagal ang CPU</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> pina-overlap ang stages ng instruction cycle</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> nagdadagdag ng registers</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: CPU Instruction Cycle Simulator</h3>
+        <p>Simulate a simple CPU instruction cycle in Python — fetch, decode, execute for a tiny instruction set.</p>
+        <ul>
+          <li>Define instructions: LOAD (load value to ACC), ADD (add to ACC), STORE (save ACC to register)</li>
+          <li>Create a small program in memory (list of encoded instructions)</li>
+          <li>Implement fetch → decode → execute loop</li>
+          <li>Print CPU state after each cycle</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Von Neumann architecture — shared memory para sa data at instructions</li>
+        <li>CPU components: ALU (computations), Control Unit (orchestrates), Registers (fast storage)</li>
+        <li>Instruction Cycle: Fetch → Decode → Execute (paulit-ulit)</li>
+        <li>Pipelining — nag-o-overlap ng stages para mas mabilis na execution</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:computers" target="_blank">Khan Academy — Computers</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

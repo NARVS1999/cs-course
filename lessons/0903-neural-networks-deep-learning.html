@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0903: Neural Networks & Deep Learning</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Neural Networks & Deep Learning</h1>
+      <p><em>Ginagaya ang utak — interconnected neurons na nag-aadjust ng weights.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang perceptron, multi-layer networks, at deep learning concepts.
+      </div>
+
+      <h2>Perceptron</h2>
+      <p>Ang perceptron ay ang pinakasimpleng neural network — iisang neuron. Kinukuha nito ang weighted sum ng inputs, ina-apply ang activation function, at nag-produce ng output. Kayang matutunan ng perceptron ang linear functions (AND, OR) pero hindi non-linear (XOR).</p>
+      <pre><code># Perceptron: output = activation( sum(weights * inputs) + bias )
+# weights * inputs = dot product
+# activation: step function (1 if > threshold, else 0)</code></pre>
+
+      <h2>Activation Functions</h2>
+      <ul>
+        <li><strong>Sigmoid</strong> — output sa pagitan ng 0 at 1. Smooth, maganda para sa probabilities. Pero may vanishing gradient problem.</li>
+        <li><strong>ReLU</strong> — max(0, x). Mabilis, walang vanishing gradient para sa positive inputs. Ito ang pinakasikat ngayon.</li>
+        <li><strong>Tanh</strong> — output sa pagitan ng -1 at 1. Zero-centered, mas maganda kaysa sigmoid sa practice.</li>
+      </ul>
+      <p>Bakit kailangan ng non-linearity? Kung puro linear activations lang, ang buong network ay equivalent lang sa iisang linear transformation — walang power.</p>
+
+      <h2>Multi-Layer Perceptron (MLP)</h2>
+      <p>Ang MLP ay may <strong>input layer</strong>, isa o higit pang <strong>hidden layers</strong>, at <strong>output layer</strong>. Ang <strong>backpropagation</strong> ang ginagamit para mag-train — mag-compute ng error sa output, i-propagate pabalik sa network, at i-adjust ang weights gamit ang gradient descent.</p>
+
+      <h2>CNNs — Convolutional Neural Networks</h2>
+      <p>Ang CNN ay specialized para sa <strong>image data</strong>. May tatlong main components:</p>
+      <ul>
+        <li><strong>Convolution</strong> — mag-slide ng filter/kernel sa image para makakuha ng features (edges, textures)</li>
+        <li><strong>Pooling</strong> — mag-downsample para bawasan ang dimensions at computations</li>
+        <li><strong>Fully Connected</strong> — traditional neural network para sa classification</li>
+      </ul>
+
+      <h2>RNNs at Transformers</h2>
+      <p>Ang <strong>RNN (Recurrent Neural Network)</strong> ay para sa sequential data — text, time series, audio. May memory siya ng previous inputs. Ang <strong>Transformer</strong> (GPT, BERT) ay gumagamit ng <strong>attention mechanism</strong> — nagde-decide kung aling parts ng input ang important. Ito ang nagpa-power sa modern NLP.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang neural network parang network ng mga ilaw. Ang bawat neuron (ilaw) ay kumukuha ng signal mula sa mga kapitbahay na ilaw. Kapag malakas ang signal, umiilaw ito at nagpapasa sa susunod. Ang process ng training ay parang pag-adjust ng dimmer switches para makuha ang tamang pattern ng ilaw para sa tamang output.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag isipin na "mas maraming layers = mas maganda." Pwedeng mag-cause ng overfitting ang sobrang lalim na network kung hindi sapat ang data. At kung walang non-linear activation, walang kwenta ang maraming layers.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang output ng ReLU para sa negative input?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 0</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Negative</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Positive</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ina-adjust ng backpropagation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Inputs</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Weights</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Labels</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang specialty ng CNN?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Text processing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Image processing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Audio processing</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Perceptron para sa OR Gate</h3>
+        <p>I-implement ang perceptron algorithm at i-train ito para matutunan ang OR gate.</p>
+        <pre><code>import numpy as np
+
+def step_function(x):
+    return 1 if x >= 0 else 0
+
+class Perceptron:
+    def __init__(self, n_inputs, learning_rate=0.1):
+        self.weights = np.random.randn(n_inputs)
+        self.bias = np.random.randn()
+        self.lr = learning_rate
+
+    def predict(self, inputs):
+        z = np.dot(self.weights, inputs) + self.bias
+        return step_function(z)
+
+    def train(self, X, y, epochs=100):
+        for _ in range(epochs):
+            for inputs, target in zip(X, y):
+                pred = self.predict(inputs)
+                error = target - pred
+                self.weights += self.lr * error * np.array(inputs)
+                self.bias += self.lr * error
+
+# OR gate data
+X = np.array([[0,0], [0,1], [1,0], [1,1]])
+y = np.array([0, 1, 1, 1])
+
+p = Perceptron(2)
+p.train(X, y)
+
+for inputs, target in zip(X, y):
+    pred = p.predict(inputs)
+    print(f"OR{inputs} -> {pred} (expected {target})")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Perceptron — single neuron; weighted sum + activation</li>
+        <li>Activation functions: sigmoid (0 to 1), ReLU (max(0,x)), tanh (-1 to 1)</li>
+        <li>MLP — input, hidden, output layers; trained via backpropagation</li>
+        <li>CNN — convolution, pooling, fully connected; best for images</li>
+        <li>RNN/Transformers — sequential data; attention mechanism</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/neural-networks-a-beginners-guide/" target="_blank">GeeksforGeeks: Neural Networks</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -6,6 +6,24 @@
   var sidebar = document.getElementById('lesson-sidebar');
   if (!sidebar) return;
 
+  // Resolve relative path to lesson files based on current page location.
+  // - Root (index.html)          → prepend "lessons/"
+  // - Inside lessons/            → same directory (no prefix)
+  // - Inside reference/ or other → prepend "../lessons/"
+  function lessonPath(filename) {
+    var path = window.location.pathname;
+    var dirs = path.split('/');
+    dirs.pop(); // remove filename
+
+    // Check if we're inside a subdirectory
+    if (dirs.length > 0) {
+      var last = dirs[dirs.length - 1];
+      if (last === 'lessons') return filename;
+      if (last === 'reference' || last === 'learning-records') return '../lessons/' + filename;
+    }
+    return 'lessons/' + filename;
+  }
+
   // Extract the current lesson ID from the filename.
   // Convention: filename starts with the ID followed by a dash,
   // e.g. "0001-lesson-name.html" → id "0001".
@@ -26,7 +44,7 @@
     if (l.id === currentId) cls += ' current';
 
     html +=
-      '<li><a href="' + l.file + '" class="' + cls + '">' +
+      '<li><a href="' + lessonPath(l.file) + '" class="' + cls + '">' +
         '<span class="sidebar-num">' + l.id + '</span>' +
         '<span class="sidebar-title">' + l.title + '</span>' +
       '</a></li>';
@@ -42,7 +60,7 @@
     html +=
       '<div class="sidebar-featured">' +
         '<div class="featured-label">Next Up</div>' +
-        '<a href="' + next.file + '" class="featured-link">' +
+        '<a href="' + lessonPath(next.file) + '" class="featured-link">' +
           next.id + ': ' + next.title +
         '</a>' +
       '</div>';

@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0604: Network Layer (IP & Routing)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Network Layer (IP & Routing)</h1>
+      <p><em>Ang routing parang GPS — hahanapin ang pinakamainam na daan.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang IP addressing, subnetting, at routing.
+      </div>
+
+      <h2>IPv4 Addressing</h2>
+      <p>Ang IPv4 address ay 32 bits, na hinati sa 4 octets (8 bits each). Sinusulat ito sa <strong>dotted decimal</strong> format: <code>192.168.1.1</code>. Ang bawat IP address ay may dalawang bahagi: <strong>network portion</strong> (identifier ng network) at <strong>host portion</strong> (identifier ng specific device sa network na yun).</p>
+      <pre><code># IP Address: 192.168.1.10
+# Binary:     11000000.10101000.00000001.00001010
+# Network:    192.168.1.0 (network portion)
+# Host:       .10 (host portion)</code></pre>
+
+      <h2>Subnetting</h2>
+      <p>Ang subnet mask ang nagse-separate ng network at host portions. Halimbawa: <code>255.255.255.0</code> ay nangangahulugang 24 bits para sa network at 8 bits para sa hosts. Sa CIDR notation, ito ay <code>/24</code>.</p>
+      <pre><code># Common Subnet Masks
+# /8  = 255.0.0.0        -> 16M hosts
+# /16 = 255.255.0.0      -> 65K hosts
+# /24 = 255.255.255.0    -> 254 hosts
+# /30 = 255.255.255.252  -> 2 hosts (point-to-point)</code></pre>
+
+      <h2>IPv6 Basics</h2>
+      <p>Dahil naubos na ang IPv4 addresses (4.3 billion ay hindi sapat), ginawa ang IPv6 — 128-bit addresses na sinusulat sa hex notation: <code>2001:0db8:85a3:0000:0000:8a2e:0370:7334</code>. May automatic configuration at built-in security features.</p>
+
+      <h2>Routing</h2>
+      <p>Ang routers ay nagfo-forward ng packets batay sa destination IP. Ang bawat router ay may <strong>forwarding table</strong> (routing table) na nagsasabi kung saang interface at next hop ipapadala ang packet.</p>
+      <pre><code># Routing Table Example
+# Destination     Next Hop       Interface
+# 192.168.1.0/24  direct         eth0
+# 10.0.0.0/8      192.168.1.1    eth0
+# 0.0.0.0/0       192.168.1.1    eth0 (default gateway)</code></pre>
+
+      <h2>Routing Algorithms</h2>
+      <ul>
+        <li><strong>Link State (OSPF)</strong> — ginagamit ang Dijkstra's algorithm. Bawat router ay may complete view ng network topology at kinakalkula ang shortest path.</li>
+        <li><strong>Distance Vector (RIP)</strong> — ginagamit ang Bellman-Ford algorithm. Bawat router ay alam lang ang distance sa neighbors at nagbabahagi ng information.</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang routing parang pagtatanong ng direksyon. Ang link state ay parang may mapa ka ng buong city — alam mo agad ang shortest route. Ang distance vector ay parang "magtanong ka sa kanto, tapos sa susunod na kanto ulit" hanggang malaman mo ang daan.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag pansinin ang private IP addresses (10.0.0.0/8, 172.16.0.0/12, 192.168.0.0/16) sa internet — hindi iru-route ang mga yan. Para lang yan sa local networks.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilang bits ang IPv4 address?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 32</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> 128</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> 64</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng subnet mask /24?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 24 hosts ang pwedeng mag-connect</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 24 bits para sa network portion</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 24 subnets ang pwedeng gawin</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Anong algorithm ang ginagamit ng OSPF?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Distance vector</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Link state</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Flooding</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Calculate Network Address</h3>
+        <p>Sumulat ng Python function na kumukuha ng network address mula sa IP address at subnet mask gamit ang bitwise AND operation.</p>
+        <pre><code>def get_network_address(ip, subnet_mask):
+    ip_parts = [int(x) for x in ip.split('.')]
+    mask_parts = [int(x) for x in subnet_mask.split('.')]
+    network = [ip_parts[i] & mask_parts[i] for i in range(4)]
+    return '.'.join(str(x) for x in network)
+
+# Example
+ip = "192.168.1.10"
+mask = "255.255.255.0"
+print(f"IP: {ip}")
+print(f"Mask: {mask}")
+print(f"Network: {get_network_address(ip, mask)}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>IPv4 — 32-bit address, dotted decimal; may network + host portion</li>
+        <li>Subnetting — subnet mask separates network from hosts; CIDR notation (/24)</li>
+        <li>IPv6 — 128-bit, hex notation, solusyon sa address exhaustion</li>
+        <li>Routing — routers forward packets based on destination IP</li>
+        <li>OSPF (link state, Dijkstra) vs RIP (distance vector, Bellman-Ford)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/routing-protocols/" target="_blank">GeeksforGeeks: Routing Protocols</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

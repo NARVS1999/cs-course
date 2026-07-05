@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0301: Number Systems & Data Representation</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Number Systems & Data Representation</h1>
+      <p><em>Binary, octal, hex — lahat ng data ay 0s at 1s sa hardware.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Mag-convert between number systems at maintindihan ang data representation.
+      </div>
+
+      <h2>Binary — Base 2</h2>
+      <p>Ang binary ay gumagamit lamang ng dalawang digits: <strong>0</strong> at <strong>1</strong>. Ang bawat digit ay tinatawag na <strong>bit</strong>, at ang 8 bits ay isang <strong>byte</strong>. Sa computer, lahat ng data — numbers, text, images, video — ay naka-store bilang binary.</p>
+      <p>Para mag-convert ng <strong>decimal to binary</strong>, divide by 2 at kunin ang remainders (ibaba pataas). Para mag-convert ng <strong>binary to decimal</strong>, multiply each bit by 2^position at i-add.</p>
+      <pre><code># Decimal to binary
+def decimal_to_binary(n):
+    if n == 0:
+        return "0"
+    bits = []
+    while n > 0:
+        bits.append(str(n % 2))
+        n //= 2
+    return ''.join(reversed(bits))
+
+# Binary to decimal
+def binary_to_decimal(b):
+    result = 0
+    for i, bit in enumerate(reversed(b)):
+        result += int(bit) * (2 ** i)
+    return result
+
+print(decimal_to_binary(42))  # 101010
+print(binary_to_decimal("101010"))  # 42</code></pre>
+
+      <h2>Octal (Base 8) and Hexadecimal (Base 16)</h2>
+      <p>Ang <strong>octal</strong> ay gumagamit ng digits 0–7, at ang <strong>hexadecimal</strong> naman ay gumagamit ng 0–9 at A–F (10–15). Ginagamit ang mga ito bilang shorthand para sa binary — ang isang hex digit ay katumbas ng 4 bits, at ang isang octal digit ay katumbas ng 3 bits.</p>
+      <pre><code># Decimal to hex
+def decimal_to_hex(n):
+    digits = "0123456789ABCDEF"
+    if n == 0:
+        return "0"
+    result = []
+    while n > 0:
+        result.append(digits[n % 16])
+        n //= 16
+    return ''.join(reversed(result))
+
+print(decimal_to_hex(222))  # DE</code></pre>
+
+      <h2>Integer Representation</h2>
+      <p>May dalawang paraan para i-represent ang integers sa binary: <strong>unsigned</strong> (positive lang, all bits for magnitude) at <strong>signed</strong> (positive at negative). Ang pinakakaraniwang signed representation ay <strong>two's complement</strong>. Sa two's complement, ang most significant bit (MSB) ang sign bit (0 = positive, 1 = negative). Para makuha ang negative, i-invert lahat ng bits at mag-add ng 1.</p>
+
+      <h2>Floating Point — IEEE 754</h2>
+      <p>Para sa mga decimal numbers (hal. 3.14), ginagamit ang <strong>IEEE 754</strong> standard. Ang 32-bit float ay binubuo ng: sign bit (1), exponent (8 bits), at mantissa/fraction (23 bits). Ang 64-bit double naman ay: sign (1), exponent (11), mantissa (52).</p>
+
+      <h2>Characters — ASCII vs Unicode UTF-8</h2>
+      <p>Ang <strong>ASCII</strong> ay 7-bit encoding (128 characters) para sa English letters, digits, at symbols. Pero hindi sapat ito para sa ibang wika. Ang <strong>Unicode</strong> ay universal — lahat ng characters sa lahat ng wika may unique code point. Ang <strong>UTF-8</strong> ay variable-length encoding (1–4 bytes per character) na backward compatible sa ASCII.</p>
+      <pre><code># ASCII and Unicode
+print(ord('A'))    # 65
+print(chr(65))     # 'A'
+print(ord('ñ'))    # 241 (Unicode)
+print('ñ'.encode('utf-8'))  # b'\xc3\xb1' (2 bytes)</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Tandaan: 1 byte = 8 bits. Ang 4 bits ay tinatawag na "nibble". Isang hex digit = 1 nibble.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag malito ang hexadecimal letters (A–F) sa variable names. Sa code, ang hex numbers ay may prefix na '0x' (e.g., 0xDE).
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang binary representation ng decimal 42?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 101010</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> 110011</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> 100100</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang decimal value ng hex DE?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 222</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 205</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 255</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ilang bits ang nasa isang byte?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> 4</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> 8</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> 16</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Number System Converters</h3>
+        <p>Write Python functions to convert decimal↔binary and decimal↔hex without using built-in bin()/hex().</p>
+        <ul>
+          <li>Implement decimal_to_binary(n) — returns string</li>
+          <li>Implement binary_to_decimal(b) — returns int</li>
+          <li>Implement decimal_to_hex(n) — returns string</li>
+          <li>Implement hex_to_decimal(h) — returns int</li>
+          <li>Test with various inputs and verify against bin()/hex()</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Binary (base 2), octal (base 8), hexadecimal (base 16) — iba't ibang paraan ng pag-represent ng numbers</li>
+        <li>Signed integers use two's complement; unsigned integers are always positive</li>
+        <li>IEEE 754 ang standard para sa floating-point numbers</li>
+        <li>ASCII (7-bit) vs Unicode UTF-8 (variable-length) para sa text representation</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.khanacademy.org/computing/computers-and-internet/xcae6f4a7ff015e7d:digital-information" target="_blank">Khan Academy — Digital Information</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0705: Version Control & Collaboration</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Version Control & Collaboration</h1>
+      <p><em>Git na ang standard sa team — huwag mag-email ng code.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang Git concepts at collaboration workflows.
+      </div>
+
+      <h2>What is Version Control?</h2>
+      <p>Ang version control ay isang system na nagte-track ng changes sa files over time. Pwede kang bumalik sa previous versions, mag-compare ng changes, at mag-collaborate sa ibang developers nang hindi nag-o-overwrite ng bawat isa. Si Git ang pinakasikat na version control system ngayon.</p>
+
+      <h2>Git Concepts</h2>
+      <ul>
+        <li><strong>Repository</strong> — folder na tinatrack ng Git; may .git folder sa loob</li>
+        <li><strong>Commit</strong> — snapshot ng files sa specific point in time; may unique hash ID</li>
+        <li><strong>Branch</strong> — parallel version ng code; pwedeng mag-trabaho sa features nang hindi naaapektuhan ang main branch</li>
+        <li><strong>Merge</strong> — pagsasama ng changes mula sa isang branch papunta sa isa pa</li>
+      </ul>
+
+      <h2>Basic Git Commands</h2>
+      <pre><code># Setup
+git init                    # create new repository
+git config user.name "Name" # set identity
+
+# Basic workflow
+git add file.py             # stage file
+git commit -m "message"     # create snapshot
+
+# Branching
+git branch feature          # create branch
+git checkout feature        # switch to branch
+git merge feature           # merge to current branch
+
+# History
+git log                     # view commit history
+git diff                    # view unstaged changes</code></pre>
+
+      <h2>Remote: GitHub / GitLab</h2>
+      <p>Ang remote repository ay nasa cloud (GitHub, GitLab, Bitbucket). Nagbibigay-daan ito para mag-collaborate sa team.</p>
+      <pre><code>git clone url               # copy remote repo to local
+git push origin main        # upload commits to remote
+git pull origin main        # download remote changes
+git remote add origin url   # connect local to remote</code></pre>
+      <p>Ang <strong>Pull Request (PR)</strong> ay isang request para i-merge ang changes mula sa isang branch papunta sa isa pa. May code review process: may nagre-review ng code, nagko-comment, at nag-a-approve bago i-merge.</p>
+
+      <h2>Best Practices</h2>
+      <ul>
+        <li>Commit often — small, logical commits</li>
+        <li>Write clear commit messages — "Fix login bug" hindi "update stuff"</li>
+        <li>Branch per feature — huwag mag-commit directly sa main</li>
+        <li>Code review via PRs — may nagche-check ng code mo</li>
+        <li>Huwag mag-commit ng secrets, passwords, o large files</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang Git parang save points sa video game. Bago ka gumawa ng risky move (mag-edit ng major code), mag-commit ka para safe kang makabalik kung may masira. Ang branches naman ay parang alternate save files.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gumamit ng <code>git push --force</code> kung hindi ka sure! Pwede nitong ma-overwrite ang history ng teammates mo. Gamitin ang <code>--force-with-lease</code> para safer.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tawag sa snapshot sa Git?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> File copy</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Commit</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Branch</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang gamit ng branch sa Git?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Parallel work</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Delete code</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Slow down development</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang layunin ng pull request?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Pull code from remote</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Request merge with review</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Delete a branch</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Simulate Git in Python</h3>
+        <p>Gumawa ng simpleng version control system sa Python na nagse-save ng file snapshots na may commit messages.</p>
+        <pre><code>import time
+
+class SimpleGit:
+    def __init__(self):
+        self.commits = []
+        self.files = {}
+
+    def add(self, filename, content):
+        self.files[filename] = content
+
+    def commit(self, message):
+        snapshot = {
+            "id": len(self.commits) + 1,
+            "message": message,
+            "timestamp": time.time(),
+            "files": dict(self.files)
+        }
+        self.commits.append(snapshot)
+        print(f"Commit {snapshot['id']}: {message}")
+
+    def log(self):
+        for c in self.commits:
+            print(f"#{c['id']} - {c['message']}")
+
+    def checkout(self, commit_id):
+        for c in self.commits:
+            if c['id'] == commit_id:
+                self.files = dict(c['files'])
+                print(f"Checked out commit {commit_id}")
+                return
+        print("Commit not found")
+
+# Test
+repo = SimpleGit()
+repo.add("main.py", "print('Hello')")
+repo.commit("Initial commit")
+repo.add("main.py", "print('Hello World')")
+repo.commit("Add World")
+repo.log()</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Version control — tracks changes, enables collaboration</li>
+        <li>Git concepts: repository, commit (snapshot), branch (parallel), merge</li>
+        <li>Commands: init, add, commit, branch, checkout, merge, push, pull</li>
+        <li>Remote: GitHub/GitLab; PR workflow na may code review</li>
+        <li>Best practices: small commits, clear messages, branch per feature</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://git-scm.com/book/en/v2" target="_blank">Pro Git Book</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

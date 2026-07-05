@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0404: CPU Scheduling</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>CPU Scheduling</h1>
+      <p><em>Sino ang mauunang gumamit ng CPU?</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang scheduling algorithms at criteria.
+      </div>
+
+      <h2>Scheduling Goals</h2>
+      <p>Ang CPU scheduler ay pumipili kung aling process sa ready queue ang bibigyan ng CPU. Ang mga criteria para sa magandang scheduling:</p>
+      <ul>
+        <li><strong>CPU Utilization</strong> — panatilihing busy ang CPU hangga't maaari (ideally 40–90%)</li>
+        <li><strong>Throughput</strong> — bilang ng processes na natatapos per unit time</li>
+        <li><strong>Turnaround Time</strong> — total time mula submission hanggang completion</li>
+        <li><strong>Waiting Time</strong> — total time na naghintay ang process sa ready queue</li>
+        <li><strong>Response Time</strong> — time mula submission hanggang first response (important for interactive systems)</li>
+      </ul>
+
+      <h2>FCFS (First-Come, First-Served)</h2>
+      <p>Ang pinakasimpleng algorithm — unang dumating, unang mase-serve. Non-preemptive. Ang problema: <strong>convoy effect</strong> — ang mahabang process ay haharang sa mga maikli, causing low CPU at device utilization.</p>
+      <pre><code>def fcfs(processes):
+    # processes: list of (pid, burst_time)
+    time = 0
+    waiting = 0
+    turnaround = 0
+    for pid, burst in processes:
+        waiting += time
+        turnaround += time + burst
+        time += burst
+    n = len(processes)
+    return waiting/n, turnaround/n
+
+procs = [("P1", 6), ("P2", 8), ("P3", 7), ("P4", 3)]
+avg_wait, avg_turn = fcfs(procs)
+print(f"FCFS: Avg Waiting={avg_wait}, Avg Turnaround={avg_turn}")</code></pre>
+
+      <h2>SJF (Shortest Job First)</h2>
+      <p>Piliin ang process na may pinakamaikling burst time. Optimal para sa average waiting time. Pero may problema: <strong>starvation</strong> — ang mga mahabang processes ay pwedeng hindi mabigyan ng CPU kung patuloy may mga maikli. At hindi natin alam ang future burst time — kailangan ng prediction (estimated).</p>
+
+      <h2>Priority Scheduling</h2>
+      <p>Ang bawat process ay may priority number (mas mababa = higher priority). Piliin ang may highest priority. Pwedeng preemptive o non-preemptive. Problema: <strong>starvation</strong> ng low-priority processes. Solution: <strong>Aging</strong> — taasan ang priority ng naghihintay na processes over time.</p>
+
+      <h2>Round Robin</h2>
+      <p>Ang <strong>Round Robin</strong> ay nagbibigay ng fixed time quantum (q) sa bawat process sa circular order. Preemptive. Perpekto para sa time-sharing systems. Ang waiting time ay depende sa laki ng quantum — masyadong maliit = maraming context switches (overhead), masyadong malaki = parang FCFS na.</p>
+      <pre><code>def round_robin(processes, quantum):
+    # processes: list of (pid, burst_time)
+    n = len(processes)
+    remaining = [burst for _, burst in processes]
+    time = 0
+    waiting = [0] * n
+    done = [False] * n
+    count = n
+
+    while count > 0:
+        for i in range(n):
+            if done[i]:
+                continue
+            if remaining[i] <= quantum:
+                time += remaining[i]
+                remaining[i] = 0
+                done[i] = True
+                count -= 1
+            else:
+                time += quantum
+                remaining[i] -= quantum
+            # Update waiting time for unfinished processes
+            for j in range(n):
+                if not done[j] and j != i:
+                    waiting[j] += min(quantum, remaining[i] if not done[i] else quantum)
+
+    return sum(waiting)/n, (sum(waiting) + sum(b for _,b in processes))/n</code></pre>
+
+      <h2>Preemptive vs Non-preemptive</h2>
+      <p>Sa <strong>non-preemptive</strong> scheduling, once binigyan ng CPU ang process, hawak niya ito hanggang mag-terminate o mag-wait ng I/O. Sa <strong>preemptive</strong> naman, pwedeng kunin ang CPU sa process kahit hindi pa siya tapos (e.g., kapag may higher priority process, o nag-expire ang time quantum).</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang Round Robin ay mainam para sa interactive systems dahil ang bawat user ay nakakakuha ng CPU nang regular at mabilis.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang SJF ay theoretically optimal pero hindi practical dahil hindi natin alam ang burst time ng processes in advance.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang problema ng FCFS?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> starvation</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> convoy effect</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> walang preemption</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ginagamit ng Round Robin?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> priority</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> time quantum</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> shortest job</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang minimiza ng SJF?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> CPU usage</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> average waiting time</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> complexity</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: FCFS and Round Robin Simulator</h3>
+        <p>Simulate FCFS and Round Robin scheduling in Python — compute average waiting time and turnaround time.</p>
+        <ul>
+          <li>Implement FCFS function with list of (pid, burst_time)</li>
+          <li>Implement Round Robin function with time quantum parameter</li>
+          <li>Test with the same set of processes</li>
+          <li>Compare average waiting time and turnaround time</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Scheduling goals: maximize CPU utilization, throughput; minimize waiting/turnaround time</li>
+        <li>FCFS — simple pero may convoy effect</li>
+        <li>SJF — optimal avg waiting time pero may starvation</li>
+        <li>Priority Scheduling — higher priority runs first, aging solves starvation</li>
+        <li>Round Robin — time quantum, fair at preemptive, ideal for time-sharing</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/cpu-scheduling-in-operating-systems/" target="_blank">GeeksforGeeks — CPU Scheduling</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0306: Assembly Language & Machine Code</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Assembly Language & Machine Code</h1>
+      <p><em>Ang pinakamababang level ng programming — direktang usapan sa CPU.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang relasyon ng high-level language sa assembly at machine code.
+      </div>
+
+      <h2>From High-Level to Machine Code</h2>
+      <p>Ang high-level language (Python, C, Java) ay hindi directly naiintindihan ng CPU. Ang <strong>compiler</strong> ay nagta-translate ng high-level code to <strong>assembly language</strong> (human-readable machine instructions). Ang <strong>assembler</strong> naman ay nagko-convert ng assembly to <strong>machine code</strong> (binary) na directly executed ng CPU. Ang <strong>linker</strong> ay nagco-combine ng multiple object files into a single executable.</p>
+      <pre><code># High-level: C code (conceptual)
+# int a = 5, b = 3;
+# int c = a + b;
+
+# Corresponding assembly (x86-like)
+# MOV R1, 5     ; load 5 into register R1
+# MOV R2, 3     ; load 3 into register R2
+# ADD R3, R1, R2 ; R3 = R1 + R2</code></pre>
+
+      <h2>Basic ASM Instructions</h2>
+      <p>Ang mga common assembly instructions:</p>
+      <ul>
+        <li><strong>MOV</strong> — move data from one location to another (register, memory, immediate)</li>
+        <li><strong>ADD / SUB</strong> — arithmetic: addition at subtraction</li>
+        <li><strong>JMP</strong> — unconditional jump (goto sa ibang instruction)</li>
+        <li><strong>CMP</strong> — compare two values (sets flags for conditional jumps)</li>
+        <li><strong>JE / JNE / JG / JL</strong> — conditional jumps based on comparison result (Jump if Equal, Not Equal, Greater, Less)</li>
+      </ul>
+      <pre><code># Simulating assembly instructions in Python
+class Simulator:
+    def __init__(self):
+        self.registers = {'R0': 0, 'R1': 0, 'R2': 0, 'R3': 0}
+        self.memory = {}
+        self.flags = {'zero': False, 'negative': False}
+
+    def mov(self, dest, src):
+        if src.startswith('R'):
+            self.registers[dest] = self.registers[src]
+        else:
+            self.registers[dest] = int(src)
+
+    def add(self, dest, src1, src2):
+        v1 = self.registers[src1]
+        v2 = self.registers[src2] if src2.startswith('R') else int(src2)
+        self.registers[dest] = v1 + v2</code></pre>
+
+      <h2>Registers and Addressing Modes</h2>
+      <p>Ang CPU registers ay mabilis na storage sa loob ng processor. Ang <strong>addressing modes</strong> ay kung paano tinutukoy ng instruction kung saan kukunin ang data:</p>
+      <ul>
+        <li><strong>Immediate</strong> — ang value ay direktang nasa instruction (e.g., MOV R1, #5)</li>
+        <li><strong>Direct</strong> — ang address ng data ay nasa instruction (e.g., LOAD R1, [1000])</li>
+        <li><strong>Indirect</strong> — ang register ay naglalaman ng address ng data (e.g., LOAD R1, [R2])</li>
+      </ul>
+
+      <h2>Stack Operations</h2>
+      <p>Ang <strong>stack</strong> ay isang region ng memory na ginagamit para sa function calls at local variables. Ang mga stack operations:</p>
+      <ul>
+        <li><strong>PUSH</strong> — maglagay ng value sa tuktok ng stack</li>
+        <li><strong>POP</strong> — kunin ang value mula sa tuktok ng stack</li>
+        <li><strong>CALL</strong> — i-push ang return address (next instruction) sa stack at JMP sa function</li>
+        <li><strong>RET</strong> — i-pop ang return address at bumalik sa caller</li>
+      </ul>
+      <pre><code># Stack operations
+class StackSimulator:
+    def __init__(self):
+        self.stack = []
+        self.SP = 0  # Stack Pointer
+
+    def push(self, value):
+        self.stack.append(value)
+        self.SP += 1
+
+    def pop(self):
+        if self.stack:
+            self.SP -= 1
+            return self.stack.pop()
+        return None
+
+    def call(self, func_addr, current_pc):
+        self.push(current_pc + 1)  # Save return address
+        return func_addr  # Jump to function
+
+    def ret(self):
+        return self.pop()  # Return to saved address</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang assembly ay "machine-specific" — iba ang assembly ng x86 (Intel/AMD) sa ARM (mobile) sa RISC-V (open-source).
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang MOV instruction ay hindi actually "move" kundi "copy" — kinokopya nito ang value, hindi ginagalaw ang source.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ginagawa ng MOV instruction?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> nagmo-move ng data</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> nag-co-compare</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> nagju-jump</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Para saan ang JMP instruction?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> arithmetic</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> branching</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> storage</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang assembly language ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> high-level</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> low-level</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> markup language</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Assembly Language Simulator</h3>
+        <p>Write an assembly language simulator in Python — parse and execute basic instructions.</p>
+        <ul>
+          <li>Define instruction format: OPCODE dest, src1, src2</li>
+          <li>Implement MOV, ADD, SUB, JMP, CMP, conditional jumps</li>
+          <li>Add PRINT instruction to output register values</li>
+          <li>Create a simple program and run it step-by-step</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Compiler → Assembly → Machine Code (binary) ang translation chain</li>
+        <li>Basic instructions: MOV (data transfer), ADD/SUB (arithmetic), JMP/JE/JNE (branching)</li>
+        <li>Addressing modes: immediate (value direct), direct (address direct), indirect (address via register)</li>
+        <li>Stack operations: PUSH/POP para sa data storage, CALL/RET para sa function calls</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.tutorialspoint.com/assembly_programming/index.htm" target="_blank">TutorialsPoint — Assembly Programming</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

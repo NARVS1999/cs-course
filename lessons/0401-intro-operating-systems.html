@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0401: Introduction to Operating Systems</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Introduction to Operating Systems</h1>
+      <p><em>Ang OS ang isip at manager ng computer.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang roles at types ng operating systems.
+      </div>
+
+      <h2>What is an OS?</h2>
+      <p>Ang <strong>Operating System (OS)</strong> ay system software na nagsisilbing tagapamagitan sa pagitan ng hardware at user applications. Tatlong pangunahing roles: <strong>Resource Manager</strong> (nag-aallocate ng CPU, memory, disk, I/O sa mga programs), <strong>Abstraction Layer</strong> (nagtatago ng hardware complexity — file instead of disk sectors), at <strong>Protection</strong> (pinipigilan ang isang program na makasagabal sa iba).</p>
+
+      <h2>OS Roles</h2>
+      <ul>
+        <li><strong>Process Management</strong> — create, schedule, terminate processes</li>
+        <li><strong>Memory Management</strong> — allocate/deallocate memory, virtual memory</li>
+        <li><strong>File System</strong> — organize files and directories on disk</li>
+        <li><strong>I/O Management</strong> — communicate with devices via drivers</li>
+        <li><strong>Security & Protection</strong> — user authentication, access control</li>
+      </ul>
+
+      <h2>Types of Operating Systems</h2>
+      <ul>
+        <li><strong>Batch OS</strong> — sunod-sunod na processes walang user interaction (early computers)</li>
+        <li><strong>Time-Sharing (Multitasking)</strong> — nag-switch ang CPU between processes para parang sabay-sabay (Linux, Windows, macOS)</li>
+        <li><strong>Real-Time OS (RTOS)</strong> — guaranteed response time for critical tasks (medical devices, cars, robotics)</li>
+        <li><strong>Mobile OS</strong> — optimized para sa touchscreen at battery (iOS, Android)</li>
+      </ul>
+
+      <h2>OS Structure</h2>
+      <p>Ang OS ay pwedeng i-structure sa iba't ibang paraan:</p>
+      <ul>
+        <li><strong>Monolithic Kernel</strong> — lahat ng OS services ay nasa iisang kernel, runs in kernel mode. Example: Linux. Mabilis pero malaki at mahirap i-maintain.</li>
+        <li><strong>Microkernel</strong> — minimal kernel (IPC + basic scheduling), most services run as user-space processes. Example: Minix. Mas stable at secure pero mas mabagal due to IPC overhead.</li>
+        <li><strong>Hybrid Kernel</strong> — combination ng monolithic at microkernel. Windows NT kernel — may core kernel at separate modules.</li>
+      </ul>
+      <pre><code># Exploring your OS
+import os
+import platform
+
+print("System:", platform.system())
+print("Release:", platform.release())
+print("Version:", platform.version())
+print("Architecture:", platform.architecture())
+print("Processor:", platform.processor())
+print("CPU count:", os.cpu_count())
+print("Current dir:", os.getcwd())
+print("User:", os.getlogin())</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang Linux ay open-source — pwede mong tingnan ang source code at i-customize ang kernel para sa specific needs mo.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang microkernel ay mas secure pero pwedeng maging mas mabagal dahil sa IPC (Inter-Process Communication) overhead.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang OS ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> hardware</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> software</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> firmware</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang time-sharing ay nagbibigay ng?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> full CPU sa bawat user</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> CPU time slices sa bawat process</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> walang multitasking</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang monolithic kernel example ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Linux</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Minix</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> iOS</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Explore Your OS</h3>
+        <p>Run Python's os and platform modules to print system information.</p>
+        <ul>
+          <li>Print OS name, version, architecture</li>
+          <li>Print CPU count, current user, current directory</li>
+          <li>Print environment variables (os.environ)</li>
+          <li>Try running a system command using os.system() or subprocess</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>OS ay resource manager, abstraction layer, at protector</li>
+        <li>OS roles: process, memory, file, I/O, at security management</li>
+        <li>Types: batch, time-sharing, real-time, at mobile OS</li>
+        <li>Structures: monolithic (Linux), microkernel (Minix), hybrid (Windows)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/introduction-of-operating-system-set-1/" target="_blank">GeeksforGeeks — Introduction of Operating System</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

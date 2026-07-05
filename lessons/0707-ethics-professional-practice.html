@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0707: Ethics & Professional Practice</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Ethics & Professional Practice</h1>
+      <p><em>May responsibilidad ang software engineer sa lipunan.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang professional ethics at legal aspects ng software development.
+      </div>
+
+      <h2>ACM / IEEE Code of Ethics</h2>
+      <p>Ang software engineers ay may ethical obligations. Ang ACM at IEEE ay may code of ethics na may 8 principles:</p>
+      <ul>
+        <<li><strong>Public</strong> — kumilos para sa public good</li>
+        <li><strong>Client & Employer</strong> — kumilos ng tama sa client at employer</li>
+        <li><strong>Product</strong> — mag-deliver ng quality products</li>
+        <li><strong>Judgment</strong> — maging independent at may integridad sa professional judgment</li>
+        <li><strong>Management</strong> — ethical management practices</li>
+        <li><strong>Profession</strong> — itaguyod ang integrity ng profession</li>
+        <li><strong>Colleagues</strong> — maging patas at supportive sa colleagues</li>
+        <li><strong>Self</strong> — continuous learning at ethical practice</li>
+      </ul>
+
+      <h2>Intellectual Property</h2>
+      <p>Ang <strong>Copyright</strong> ay proteksyon sa original works (code, art, music). <strong>Patent</strong> ay para sa inventions. <strong>Trademark</strong> ay para sa brand names/logos. Sa software, importante ang open source licenses:</p>
+      <ul>
+        <li><strong>MIT</strong> — very permissive; gamitin, modify, distribute, kahit proprietary</li>
+        <li><strong>GPL</strong> — copyleft; kung gumamit ka ng GPL code, dapat GPL din ang project mo</li>
+        <li><strong>Apache</strong> — permissive pero may patent protection clause</li>
+        <li><strong>Proprietary</strong> — closed source, may restrictions</li>
+      </ul>
+
+      <h2>Privacy at GDPR</h2>
+      <p>Ang <strong>GDPR</strong> (General Data Protection Regulation) ay EU law tungkol sa data privacy. Mga key rights:</p>
+      <ul>
+        <li><strong>Right to be forgotten</strong> — pwedeng humiling ang user na i-delete ang data nila</li>
+        <li><strong>Data portability</strong> — pwedeng i-download ng user ang kanilang data</li>
+        <li><strong>Informed consent</strong> — dapat alam ng user kung anong data ang kinokolekta at para saan</li>
+      </ul>
+
+      <h2>Social Impact</h2>
+      <p>Ang software ay may malaking epekto sa lipunan. Ilang considerations:</p>
+      <ul>
+        <li><strong>Accessibility</strong> — dapat usable ng mga taong may disabilities (screen readers, contrast)</li>
+        <li><strong>Algorithmic Bias</strong> — AI/ML models na nagre-reflect ng biases sa training data</li>
+        <li><strong>Environmental Impact</strong> — data centers consume energy; efficient code = less energy</li>
+        <li><strong>Misinformation</strong> — social media algorithms na nag-spread ng fake news</li>
+      </ul>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang ethics ay parang compass — hindi sasabihin kung saan ka pupunta, pero gagabayan ka kung ano ang tama at mali. Sa software engineering, hindi enough na "gumagana ang code" — dapat responsable din ang paggamit nito.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag mag-ignore ng ethical issues dahil lang "sinabi ng boss" o "ginagawa ng lahat." Ang professional responsibility mo ay sa public good, hindi lang sa employer mo. Kung may unethical na instruction, i-raise ito.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ibig sabihin ng open source?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Pwedeng i-modify at i-distribute</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Walang copyright</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Kailangan magbayad</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang GDPR?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Graphics standard</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Data privacy regulation</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Speed requirement</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang epekto ng algorithmic bias?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Mas mabilis na processing</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Unfair treatment</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Mas mababang cost</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Ethics Case Study Analysis</h3>
+        <p>Sumulat ng analysis sa isang real-world tech ethics scenario. Halimbawa: facial recognition bias. Sagutin ang: ano ang issue? sino ang naapektuhan? ano ang dapat gawin?</p>
+        <pre><code># Ethics Case Study: Facial Recognition Bias
+#
+# Scenario: Isang company ang nag-deploy ng facial recognition
+# system para sa security. Lumalabas na mas mataas ang error
+# rate para sa darker skin tones at babae.
+#
+# Affected Stakeholders:
+# - Mga taong may darker skin (false positive → hinala)
+# - Company (reputation risk, legal liability)
+# - Society (perpetuation of bias)
+#
+# Ethical Principles Violated:
+# - Public good (hindi fair ang system)
+# - Product quality (may discrimination)
+#
+# Recommendations:
+# 1. Mag-collect ng diverse at representative training data
+# 2. Mag-conduct ng bias audit bago mag-deploy
+# 3. Magkaroon ng human oversight sa decisions
+# 4. Maging transparent sa limitations ng system</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>ACM/IEEE Code of Ethics — 8 principles: public, client, product, judgment, management, profession, colleagues, self</li>
+        <li>Intellectual property — copyright, patent, trademark; open source (MIT, GPL, Apache) vs proprietary</li>
+        <li>GDPR — right to be forgotten, data portability, informed consent</li>
+        <li>Social impact — accessibility, algorithmic bias, environment, misinformation</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.acm.org/code-of-ethics" target="_blank">ACM Code of Ethics</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

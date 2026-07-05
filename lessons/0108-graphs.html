@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0108: Graphs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Graphs</h1>
+      <p><em>Nodes at edges — modelo ng koneksyon sa totoong mundo.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang graph representations at basic concepts.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Graph Concepts</h2>
+      <p>Ang <strong>graph</strong> ay isang data structure na binubuo ng <strong>vertices</strong> (nodes) at <strong>edges</strong> (connections). Ginagamit ito para i-modelo ang mga ugnayan sa totoong mundo.</p>
+
+      <ul>
+        <li><strong>Vertex (Node)</strong> — isang entity o point sa graph</li>
+        <li><strong>Edge</strong> — connection sa pagitan ng dalawang vertices</li>
+        <li><strong>Directed Graph (Digraph)</strong> — may direksyon ang edges (one-way)</li>
+        <li><strong>Undirected Graph</strong> — walang direksyon ang edges (two-way)</li>
+        <li><strong>Weighted Graph</strong> — may weight/cost ang bawat edge</li>
+        <li><strong>Path</strong> — sequence ng vertices na konektado ng edges</li>
+        <li><strong>Cycle</strong> — path na nag-start at nag-end sa parehong vertex</li>
+      </ul>
+
+      <pre><code># Graph concepts in Python — using dictionaries
+# Undirected unweighted graph: { vertex: [neighbors] }
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C"]
+}
+# A --- B
+# |     |
+# C --- D</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Graph Representations</h2>
+      <p>Dalawang common na paraan para i-represent ang graph sa code:</p>
+
+      <p><strong>1. Adjacency Matrix</strong> — 2D list (n x n) kung saan ang <code>matrix[i][j] = 1</code> kung may edge mula vertex i papuntang vertex j:</p>
+      <pre><code># Adjacency Matrix
+#  A B C D
+# A 0 1 1 0
+# B 1 0 0 1
+# C 1 0 0 1
+# D 0 1 1 0
+
+vertices = ["A", "B", "C", "D"]
+index = {v: i for i, v in enumerate(vertices)}
+n = len(vertices)
+matrix = [[0] * n for _ in range(n)]
+
+edges = [("A", "B"), ("A", "C"), ("B", "D"), ("C", "D")]
+for u, v in edges:
+    i, j = index[u], index[v]
+    matrix[i][j] = 1
+    matrix[j][i] = 1  # undirected
+
+print(matrix)
+# [[0, 1, 1, 0],
+#  [1, 0, 0, 1],
+#  [1, 0, 0, 1],
+#  [0, 1, 1, 0]]
+
+# O(1) check kung may edge
+print(matrix[index["A"]][index["B"]])  # 1 (may edge)</code></pre>
+
+      <p><strong>2. Adjacency List</strong> — dict of lists, mas memory-efficient para sa sparse graphs:</p>
+      <pre><code># Adjacency List — mas gusto ito sa practice
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D"],
+    "C": ["A", "D"],
+    "D": ["B", "C"]
+}
+
+# Para sa weighted graph, gamit ng tuples (neighbor, weight)
+weighted_graph = {
+    "A": [("B", 5), ("C", 3)],
+    "B": [("A", 5), ("D", 2)],
+    "C": [("A", 3), ("D", 4)],
+    "D": [("B", 2), ("C", 4)]
+}</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Adjacency matrix ay maganda kung siksik (dense) ang graph at kailangan mo ng O(1) edge lookup. Adjacency list ay mas okay para sa sparse graphs (kaunti lang ang edges) dahil mas tipid sa memory."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Real-World Applications</h2>
+      <ul>
+        <li><strong>Social Networks</strong> — vertices = tao, edges = friendship (undirected) o follow (directed)</li>
+        <li><strong>Maps / GPS</strong> — vertices = locations, weighted edges = distance o travel time</li>
+        <li><strong>Web</strong> — vertices = web pages, directed edges = hyperlinks</li>
+        <li><strong>Computer Networks</strong> — vertices = computers/routers, edges = connections</li>
+        <li><strong>Recommendation Systems</strong> — "people who bought this also bought..."</li>
+      </ul>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Basic Traversal Overview</h2>
+      <p>Dalawang pangunahing paraan para i-traverse ang graph:</p>
+
+      <p><strong>BFS (Breadth-First Search)</strong> — gumagamit ng queue, nag-e-explore ng level by level. Parang ripples sa tubig. Ginagamit para sa shortest path sa unweighted graph.</p>
+
+      <p><strong>DFS (Depth-First Search)</strong> — gumagamit ng stack (o recursion), nag-e-explore ng deep hanggang sa dead end bago mag-backtrack. Parang spelunker na nag-e-explore ng kuweba.</p>
+
+      <pre><code>from collections import deque
+
+def bfs(graph, start):
+    """BFS traversal — queue-based."""
+    visited = set()
+    queue = deque([start])
+    visited.add(start)
+
+    while queue:
+        vertex = queue.popleft()
+        print(vertex, end=" ")
+
+        for neighbor in graph[vertex]:
+            if neighbor not in visited:
+                visited.add(neighbor)
+                queue.append(neighbor)
+    print()
+
+def dfs(graph, start):
+    """DFS traversal — recursion-based."""
+    visited = set()
+
+    def _dfs(v):
+        visited.add(v)
+        print(v, end=" ")
+        for neighbor in graph[v]:
+            if neighbor not in visited:
+                _dfs(neighbor)
+
+    _dfs(start)
+    print()
+
+# Test sa graph
+graph = {
+    "A": ["B", "C"],
+    "B": ["A", "D", "E"],
+    "C": ["A", "F"],
+    "D": ["B"],
+    "E": ["B", "F"],
+    "F": ["C", "E"]
+}
+
+print("BFS:", end=" ")
+bfs(graph, "A")  # A B C D E F
+print("DFS:", end=" ")
+dfs(graph, "A")  # A B D E F C</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Mag-ingat sa <strong>cycles</strong> sa graph. Kung walang visited set, maaring ma-infinite loop ang BFS/DFS lagi na ring pabalik-balik sa parehong nodes.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang adjacency list ay gumagamit ng anong Python data structure?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Set</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Dictionary of lists</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Tuple</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Sa undirected graph, ang edge ay:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Isang direksyon lang</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Walang direksyon</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Pwedeng pumunta both ways</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang BFS (Breadth-First Search) ay gumagamit ng anong data structure?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Queue</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Stack</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Heap</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Simple Social Network Graph</h3>
+        <p>Gumawa ng simpleng social network graph kung saan pwedeng mag-add ng friends at magpakita ng connections.</p>
+        <ul>
+          <li>Gumawa ng graph bilang adjacency list (dict of sets)</li>
+          <li>Gumawa ng function na <code>add_friend(person1, person2)</code> para magdagdag ng friendship (undirected)</li>
+          <li>Gumawa ng function na <code>show_connections(person)</code> para i-print ang friends ni person</li>
+          <li>Gumawa ng function na <code>friend_count(person)</code> para malaman kung ilan ang friends</li>
+          <li>Test ito sa 4-5 na tao</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>graph</strong> ay may vertices (nodes) at edges (connections)</li>
+        <li>Pwedeng <strong>directed/undirected</strong> at <strong>weighted/unweighted</strong></li>
+        <li>Dalawang representations: <strong>adjacency matrix</strong> (O(1) edge lookup) at <strong>adjacency list</strong> (memory-efficient)</li>
+        <li>Ang <strong>BFS</strong> ay gumagamit ng queue at nag-e-explore ng level by level</li>
+        <li>Ang <strong>DFS</strong> ay gumagamit ng stack/recursion at nag-e-explore ng deep muna</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.python.org/doc/essays/graphs/" target="_blank">Python.org: Graphs in Python</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'c', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

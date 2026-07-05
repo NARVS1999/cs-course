@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0904: Ethics in AI & Future Trends</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Ethics in AI & Future Trends</h1>
+      <p><em>Malaki ang power ng AI — kaya dapat responsable ang paggamit.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang ethical issues sa AI at future directions ng CS.
+      </div>
+
+      <h2>Bias in AI</h2>
+      <p>Ang AI models ay natututo mula sa data — kung ang data ay may bias, matututunan din ng model ang bias na iyon. Ilang halimbawa:</p>
+      <ul>
+        <li><strong>Facial Recognition</strong> — mas mataas ang error rate para sa darker skin tones at babae</li>
+        <li><strong>Hiring Algorithms</strong> — natututong mag-discriminate laban sa babae dahil sa historical hiring data</li>
+        <li><strong>COMPAS (Recidivism)</strong> — nag-assign ng mas mataas na risk score sa Black defendants</li>
+      </ul>
+      <p>Ang bias ay hindi lang technical problem — ito ay social problem na nire-reflect ng data.</p>
+
+      <h2>Fairness at Explainability (XAI)</h2>
+      <p>Explainable AI (XAI) ay ang field na nagtatrabaho para gawing transparent ang AI decisions. Bakit nag-decide ang model na ito ay "spam"? Bakit "high risk" ang patient na ito? Ang <strong>black box problem</strong> ay mahirap i-troubleshoot at i-trust. Kung hindi natin alam kung bakit nag-decide ang AI, paano natin malalaman kung tama ito?</p>
+
+      <h2>AI Safety</h2>
+      <p>Mahalaga na ang AI systems ay safe at aligned sa human values. Mga concerns:</p>
+      <ul>
+        <li><strong>Alignment Problem</strong> — ang AI goals ay maaaring hindi aligned sa human values. Halimbawa: "maximize paperclips" → i-convert ang lahat (kasama ang tao) sa paperclips.</li>
+        <li><strong>Job Displacement</strong> — maraming trabaho ang pwedeng ma-automate; need ng reskilling at social safety nets.</li>
+        <li><strong>Autonomous Weapons</strong> — lethal autonomous weapons na walang human control; malaking ethical concern.</li>
+      </ul>
+
+      <h2>Future Trends</h2>
+      <ul>
+        <li><strong>NLP</strong> — GPT at Transformers para sa natural language understanding at generation</li>
+        <li><strong>Computer Vision</strong> — self-driving cars, medical image diagnosis</li>
+        <li><strong>Autonomous Vehicles</strong> — Level 4/5 self-driving cars</li>
+        <li><strong>Quantum Computing</strong> — qubits (superposition), potential na i-break ang RSA encryption, accelerate drug discovery</li>
+      </ul>
+
+      <h2>Responsible AI</h2>
+      <p>Paano natin siguraduhin na ang AI ay ginagamit nang responsable? Kailangan ng <strong>regulations</strong> (EU AI Act), <strong>ethics boards</strong> sa companies, <strong>inclusive datasets</strong>, at <strong>transparency</strong> sa development at deployment.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang AI ay parang kutsilyo — pwede mong gamitin sa maganda (magluto) o sa masama (manakit). Ang ethics ay ang training kung paano ito gamitin nang tama. Hindi sapat na "kaya natin" — kailangan din nating isipin kung "dapat ba natin?"
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag isipin na ang AI ay neutral o objective. Ang AI ay sumasalamin ng values at biases ng mga nag-create at ng data na ginamit. Always question: sino ang na-benefit, at sino ang naaapektuhan ng AI system na ito?
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Saan nanggagaling ang AI bias?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Masyadong mabilis na training</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Biased training data</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Sobrang daming data</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng XAI?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Extra AI</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Explainable AI</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Express AI</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagamit ng quantum computing?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Bits</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Qubits</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Bytes</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: AI Bias Case Study Analysis</h3>
+        <p>Magsaliksik at sumulat ng analysis sa isang AI bias case study. Halimbawa: ang COMPAS recidivism algorithm.</p>
+        <pre><code># Case Study: COMPAS Recidivism Algorithm
+#
+# Background: COMPAS ay isang algorithm na ginagamit ng US courts
+# para i-predict ang chance na mag-re-offend ang isang defendant.
+#
+# Findings (ProPublica investigation):
+# - Black defendants ay 77% more likely na ma-flag as
+#   "high risk" compared sa white defendants
+# - False positive rate for Black defendants: 44.9%
+# - False positive rate for white defendants: 23.5%
+#
+# Root Causes:
+# - Training data na may historical biases sa criminal justice system
+# - Gumamit ng features na proxy para sa race (zip code, SES)
+# - Hindi transparent ang algorithm (proprietary)
+#
+# Ethical Principles Violated:
+# - Fairness (discriminatory outcomes)
+# - Transparency (trade secret ang algorithm)
+# - Accountability (sino ang responsable sa maling predictions?)
+#
+# Recommendations:
+# 1. Regular bias audits
+# 2. Transparency sa methodology
+# 3. Human oversight (huwag purely algorithmic)
+# 4. Diverse development teams</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>AI bias — training data reflects human biases; facial recognition, hiring, criminal justice</li>
+        <li>XAI — explainable AI; addressing the black box problem</li>
+        <li>AI safety — alignment problem, job displacement, autonomous weapons</li>
+        <li>Future trends: NLP (GPT), computer vision, autonomous vehicles, quantum computing</li>
+        <li>Responsible AI — regulations, ethics boards, inclusive datasets, transparency</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/artificial-intelligence-ethics/" target="_blank">GeeksforGeeks: AI Ethics</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

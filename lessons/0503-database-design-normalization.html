@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0503: Database Design & Normalization</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Database Design & Normalization</h1>
+      <p><em>Iwas duplication — i-normalize para iwas anomaly.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-disenyo ng normalized database schema.
+      </div>
+
+      <h2>ER Diagrams</h2>
+      <p>Ang <strong>Entity-Relationship (ER) Diagram</strong> ay visual representation ng database schema. Ang <strong>entities</strong> ay nagiging tables, at ang <strong>relationships</strong> ay nagli-link ng entities. Mga uri ng relationships:</p>
+      <ul>
+        <li><strong>One-to-One (1:1)</strong> — isang entity ay related sa isa lang (e.g., student ↔ student_profile)</li>
+        <li><strong>One-to-Many (1:M)</strong> — isang entity ay related sa marami (e.g., course → students)</li>
+        <li><strong>Many-to-Many (M:N)</strong> — marami sa marami (e.g., students ↔ subjects — kailangan ng junction table)</li>
+      </ul>
+
+      <h2>Functional Dependency</h2>
+      <p>Ang <strong>functional dependency</strong> (FD) ay nagsasabi na ang column A ay nagde-determine ng column B (A → B). Halimbawa: student_id → student_name (kung alam mo ang ID, alam mo ang pangalan). Ito ang foundation ng normalization.</p>
+
+      <h2>Normal Forms</h2>
+      <p>Ang <strong>normalization</strong> ay proseso ng pag-oorganize ng data para mabawasan ang redundancy at dependency.</p>
+
+      <p><strong>1NF (First Normal Form)</strong> — ang bawat column ay dapat may atomic values (isang value lang per cell). Walang arrays o nested tables.</p>
+      <pre><code># NOT in 1NF (multiple values in one cell)
+order = {"id": 1, "items": "apple,banana,cherry"}
+
+# IN 1NF (one value per cell)
+orders_1nf = [
+    {"order_id": 1, "item": "apple"},
+    {"order_id": 1, "item": "banana"},
+    {"order_id": 1, "item": "cherry"},
+]</code></pre>
+
+      <p><strong>2NF (Second Normal Form)</strong> — nasa 1NF na, at walang partial dependency (walang column na dependent sa parte lang ng composite key).</p>
+
+      <p><strong>3NF (Third Normal Form)</strong> — nasa 2NF na, at walang transitive dependency (walang column na dependent sa non-key column). Halimbawa: kung ang city ay dependent sa zip_code, at ang zip_code ay dependent sa student_id, ilipat ang city sa ibang table.</p>
+
+      <p><strong>BCNF (Boyce-Codd Normal Form)</strong> — mas strict na version ng 3NF. Ang bawat determinant ay dapat candidate key.</p>
+
+      <pre><code># Denormalized (not in 3NF)
+orders_denormalized = [
+    {"order_id": 1, "customer": "Ana", "city": "Manila", "item": "Laptop"},
+    {"order_id": 2, "customer": "Ben", "city": "Cebu", "item": "Mouse"},
+    {"order_id": 3, "customer": "Ana", "city": "Manila", "item": "Keyboard"},
+]  # "city" depends on "customer", not on "order_id"
+
+# Normalized to 3NF
+customers = [
+    {"customer": "Ana", "city": "Manila"},
+    {"customer": "Ben", "city": "Cebu"},
+]
+
+orders_3nf = [
+    {"order_id": 1, "customer": "Ana", "item": "Laptop"},
+    {"order_id": 2, "customer": "Ben", "item": "Mouse"},
+    {"order_id": 3, "customer": "Ana", "item": "Keyboard"},
+]</code></pre>
+
+      <h2>Denormalization</h2>
+      <p>Minsan, ang <strong>denormalization</strong> ay intentional — nagdadagdag ng redundancy para sa performance. Halimbawa, sa isang reporting system, pwedeng i-store ang total_price sa orders table kahit na kaya naman i-compute mula sa order_items. Ito ay tradeoff: more storage at update complexity vs faster reads.</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Sa practice, usually hanggang 3NF lang ang ginagawa. Ang BCNF ay minsang overkill at pwedeng magdulot ng complexity na hindi worth it.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang over-normalization ay pwedeng magdulot ng masyadong maraming tables at mabagal na queries dahil sa maraming JOINS.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang kailangan ng 1NF?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> atomic values</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> walang duplicates</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> may primary key</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang inaalis ng 3NF?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> partial dependency</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> transitive dependency</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> lahat ng dependency</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ginagawa ng denormalization?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> binabawasan ang redundancy</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> nagdadagdag ng redundancy</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> nag-normalize</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Normalize to 3NF</h3>
+        <p>Normalize a denormalized table (e.g., orders with customer name repeated) to 3NF.</p>
+        <ul>
+          <li>Start with a denormalized orders table (order_id, customer_name, customer_city, item, price)</li>
+          <li>Identify functional dependencies and transitive dependencies</li>
+          <li>Split into tables: customers (id, name, city) and orders (id, customer_id, item, price)</li>
+          <li>Write Python code to demonstrate the normalized schema with sample data</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>ER Diagrams: entities (tables), relationships (1:1, 1:M, M:N), cardinality</li>
+        <li>Functional Dependency: column A → column B (A determines B)</li>
+        <li>Normal Forms: 1NF (atomic), 2NF (no partial dep), 3NF (no transitive dep), BCNF</li>
+        <li>Denormalization: intentional redundancy para sa performance boost</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/normalization-process-in-dbms/" target="_blank">GeeksforGeeks — Normalization</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

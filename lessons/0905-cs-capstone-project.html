@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0905: CS Capstone Project</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>CS Capstone Project</h1>
+      <p><em>Pagsasama-sama ng lahat ng natutunan sa iisang proyekto.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Pumili at magplano ng capstone project na nagpapakita ng multi-disciplinary CS skills.
+      </div>
+
+      <h2>Capstone Overview</h2>
+      <p>Ang capstone project ay ang culmination ng iyong Computer Science journey. Dito mo ipapakita ang lahat ng natutunan mo — programming, data structures, algorithms, networking, software engineering, theory, at AI. Ang isang magandang capstone ay:</p>
+      <ul>
+        <li><strong>Documented</strong> — clear README, comments, user guides</li>
+        <li><strong>Tested</strong> — may unit tests at integration tests</li>
+        <li><strong>Well-architected</strong> — sumusunod sa design principles at patterns</li>
+        <li><strong>Version-controlled</strong> — git repository na may maayos na commits</li>
+      </ul>
+
+      <h2>Project Ideas</h2>
+      <ul>
+        <li><strong>Library Management System</strong> — DB + UI + search functionality. Topics: data structures (BST, hash tables), databases, UI development.</li>
+        <li><strong>Maze Solver with Visualization</strong> — BFS, DFS, A* algorithms na may visual na output. Topics: algorithms, recursion, UI/graphics.</li>
+        <li><strong>OS Process Simulator</strong> — simulate scheduling algorithms (FCFS, SJF, Round Robin). Topics: OS concepts, data structures (queues).</li>
+        <li><strong>ML Web App</strong> — train a model sa backend, i-deploy sa web. Topics: ML, web development, APIs.</li>
+        <li><strong>Network Packet Analyzer</strong> — capture at analyze network packets. Topics: networking, socket programming, data parsing.</li>
+      </ul>
+
+      <h2>Requirements</h2>
+      <p>Ang isang kumpletong capstone project ay dapat may:</p>
+      <ul>
+        <li>Clear README na may: title, description, installation, usage, tech stack</li>
+        <li>User stories at acceptance criteria</li>
+        <li>Architecture diagram (text-based or UML)</li>
+        <li>Testing (minimum unit tests)</li>
+        <li>Presentation/demo</li>
+      </ul>
+
+      <h2>Development Process</h2>
+      <p>Gamitin ang Agile methodology na may sprints. Gumamit ng version control (Git). Magkaroon ng code reviews. I-document ang process sa isang project journal.</p>
+      <pre><code># Sample Sprint Plan
+# Sprint 1: Project setup, requirements, architecture design
+# Sprint 2: Core data models at database
+# Sprint 3: Backend/API development
+# Sprint 4: Frontend/UI development
+# Sprint 5: Testing at bug fixes
+# Sprint 6: Deployment at documentation</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang capstone project ay parang thesis sa engineering — hindi lang "gumawa ng code" kundi "mag-solve ng problema gamit ang code." Mas importante ang process at documentation kaysa sa pagiging bongga ng features. Mas maganda ang simple pero well-done kesa complex pero sira-sira.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag mangarap ng sobrang laking project na hindi mo matatapos. Mas maganda ang maliit pero complete kesa malaki pero hanggang kalahati lang. I-scope down kung kinakailangan — pwedeng magdagdag ng features kung may time pa.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ipinapakita ng capstone project?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Isang skill lang</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Multi-disciplinary skills</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Walang skills</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang dapat meron ang isang magandang project?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Walang documentation</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Documentation at testing</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Code lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Anong methodology ang recommended?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Waterfall</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Agile with sprints</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Walang process</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Capstone Project Proposal</h3>
+        <p>Sumulat ng detailed capstone project proposal. Gamitin ang template na ito:</p>
+        <pre><code># Capstone Project Proposal
+
+## Title
+Library Management System with Web Interface
+
+## Problem Statement
+Ang mga small school libraries ay gumagamit pa rin ng
+manual na sistema para mag-track ng books at borrowers.
+Kadalasan ay nawawala ang records o hindi accurate.
+
+## Tech Stack
+- Backend: Python Flask
+- Frontend: HTML/CSS/JavaScript
+- Database: SQLite
+- Testing: pytest
+- Version Control: Git/GitHub
+
+## Features (MVP)
+1. Mag-add, edit, at delete ng books
+2. Search books by title, author, ISBN
+3. Borrow at return books
+4. View borrowed books per member
+5. Basic dashboard na may statistics
+
+## Timeline
+- Week 1-2: Setup at database design
+- Week 3-4: Backend API
+- Week 5-6: Frontend
+- Week 7: Testing
+- Week 8: Deployment at presentation
+
+## Success Criteria
+- 90%+ test coverage
+- Search returns results under 1 second
+- Pwedeng mag-borrow at mag-return ng books
+- Responsive UI</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Capstone — demonstrates competency across all CS topics</li>
+        <li>Project ideas: library system, maze solver, OS simulator, ML web app, packet analyzer</li>
+        <li>Requirements: README, user stories, architecture, testing, presentation</li>
+        <li>Development: Agile with sprints, version control, code reviews</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/capstone-project-ideas-for-computer-science-students/" target="_blank">GeeksforGeeks: Capstone Project Ideas</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

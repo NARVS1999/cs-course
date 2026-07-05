@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0505: NoSQL Databases</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>NoSQL Databases</h1>
+      <p><em>Para sa unstructured at napakalaking data na hindi bagay sa relational.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang NoSQL types at CAP theorem.
+      </div>
+
+      <h2>Why NoSQL?</h2>
+      <p>Ang tradisyonal na relational databases ay hindi ideal para sa lahat ng scenarios. Ang <strong>NoSQL</strong> ay nag-aaddress ng specific needs: <strong>scalability</strong> (horizontal scaling — magdagdag ng servers), <strong>flexibility</strong> (schema-less — iba't ibang structure sa iisang collection), at <strong>big data</strong> (millions of records per second). Kailan ginagamit ang NoSQL: real-time analytics, social media feeds, IoT data, content management.</p>
+
+      <h2>CAP Theorem</h2>
+      <p>Ang <strong>CAP Theorem</strong> (ni Eric Brewer) ay nagsasabing sa isang distributed system, pwedeng pumili ng <strong>dalawa</strong> sa tatlong properties:</p>
+      <ul>
+        <li><strong>Consistency (C)</strong> — lahat ng nodes ay nakakakita ng same data sa parehong oras</li>
+        <li><strong>Availability (A)</strong> — every request ay nakakatanggap ng response (success or failure)</li>
+        <li><strong>Partition Tolerance (P)</strong> — ang system ay patuloy na gumagana kahit may network partition (natigil ang communication between nodes)</li>
+      </ul>
+      <p>Sa practice, kailangan ang Partition Tolerance (P) sa distributed systems. Kaya ang choice ay: <strong>CP</strong> (consistency + partition — e.g., HBase) o <strong>AP</strong> (availability + partition — e.g., Cassandra).</p>
+
+      <h2>Types of NoSQL Databases</h2>
+
+      <p><strong>Document Databases (MongoDB)</strong><br>
+      Ang data ay naka-store bilang JSON-like documents (BSON). Flexible schema — pwedeng magkaiba ang structure ng bawat document. Maganda para sa content management, catalogs, user profiles.</p>
+      <pre><code># Simulating document database
+database = {
+    "users": [
+        {"_id": 1, "name": "Ana", "email": "ana@email.com"},
+        {"_id": 2, "name": "Ben", "email": "ben@email.com",
+         "phone": "555-1234"},  # Different fields!
+    ],
+    "products": [
+        {"_id": 101, "name": "Laptop", "price": 45000},
+        {"_id": 102, "name": "Mouse", "price": 500},
+    ]
+}
+
+def find(collection, query):
+    results = database.get(collection, [])
+    for key, value in query.items():
+        results = [r for r in results if r.get(key) == value]
+    return results
+
+print(find("users", {"name": "Ana"}))</code></pre>
+
+      <p><strong>Key-Value Stores (Redis)</strong><br>
+      Simple — store at retrieve values by key. Very fast, ginagamit para sa caching, session storage, real-time counters. Ang Redis ay in-memory kaya extreme speed.</p>
+
+      <p><strong>Column-Family Stores (Cassandra)</strong><br>
+      Ang data ay naka-store sa columns (hindi rows), optimized para sa wide-column queries. Designed para sa massive scale (petabytes).</p>
+
+      <p><strong>Graph Databases (Neo4j)</strong><br>
+      Ang data ay naka-represent bilang nodes (entities) at edges (relationships). Maganda para sa social networks, recommendation engines, fraud detection.</p>
+
+      <h2>BASE vs ACID</h2>
+      <p>Ang NoSQL ay gumagamit ng <strong>BASE</strong> model imbes na ACID:</p>
+      <ul>
+        <li><strong>Basically Available</strong> — ang system ay gumagarantiya ng availability (response palagi)</li>
+        <li><strong>Soft State</strong> — ang state ng system ay pwedeng magbago over time kahit walang input</li>
+        <li><strong>Eventual Consistency</strong> — eventually, lahat ng nodes ay magiging consistent</li>
+      </ul>
+
+      <h2>When to Use NoSQL vs SQL</h2>
+      <p>Pumili ng <strong>SQL</strong> kung: structured data, complex relationships (many joins), ACID compliance required, small to medium data. Pumili ng <strong>NoSQL</strong> kung: flexible schema, massive scale, high-velocity data, simple relationships.</p>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang MongoDB ay nagbibigay ng magandang balance — document model na may indexing at aggregation, pero may optional schema validation kung gusto mo ng structure.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang NoSQL ay hindi "replacement" ng SQL — magkaiba sila ng use cases. Maraming systems ang gumagamit ng both (polyglot persistence).
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Anong uri ng database ang MongoDB?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> document</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> key-value</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> graph</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ilan ang pwedeng piliin sa CAP Theorem?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> lahat ng 3</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> exactly 2</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> exactly 1</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang inuuna ng BASE?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> consistency</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> availability</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> isolation</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Document Database Simulator</h3>
+        <p>Use Python's dict to simulate a document database — CRUD operations on JSON-like data.</p>
+        <ul>
+          <li>Create a database dict with collections</li>
+          <li>Implement insert(collection, doc) — auto-generate _id</li>
+          <li>Implement find(collection, query) — filter by field</li>
+          <li>Implement update(collection, query, updates) and delete(collection, query)</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>NoSQL: scalability, flexibility, big data</li>
+        <li>CAP Theorem: choose 2 of Consistency, Availability, Partition Tolerance</li>
+        <li>Types: Document (MongoDB), Key-Value (Redis), Column-Family (Cassandra), Graph (Neo4j)</li>
+        <li>BASE: Basically Available, Soft State, Eventual Consistency</li>
+        <li>Use SQL for structured/relational, NoSQL for flexible/scalable</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/introduction-to-nosql/" target="_blank">GeeksforGeeks — Introduction to NoSQL</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

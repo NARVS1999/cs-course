@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0204: Efficient Sorting</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Efficient Sorting</h1>
+      <p><em>Merge, Quick, Heap sort — O(n log n) na.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-implement ang efficient sorting algorithms at maunawaan ang divide and conquer.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Merge Sort</h2>
+      <p>Ang <strong>merge sort</strong> ay isang <strong>divide and conquer</strong> algorithm. Hinahati nito ang array sa dalawang halves, sini-sort ang bawat half (recursively), at pinagsasama (merge) ang dalawang sorted halves. Ito ay <strong>O(n log n)</strong> sa lahat ng cases at <strong>stable</strong>.</p>
+
+      <pre><code>def merge_sort(arr):
+    """Merge Sort — O(n log n), stable."""
+    if len(arr) <= 1:
+        return arr
+
+    # Divide
+    mid = len(arr) // 2
+    left = merge_sort(arr[:mid])
+    right = merge_sort(arr[mid:])
+
+    # Conquer (merge)
+    return merge(left, right)
+
+def merge(left, right):
+    """Pagsamahin ang dalawang sorted lists."""
+    result = []
+    i = j = 0
+
+    while i < len(left) and j < len(right):
+        if left[i] <= right[j]:
+            result.append(left[i])
+            i += 1
+        else:
+            result.append(right[j])
+            j += 1
+
+    # Kunin ang natitira
+    result.extend(left[i:])
+    result.extend(right[j:])
+    return result
+
+data = [38, 27, 43, 3, 9, 82, 10]
+print(f"Original: {data}")
+sorted_data = merge_sort(data)
+print(f"Sorted:   {sorted_data}")
+
+# Step-by-step:
+# [38, 27, 43, 3] | [9, 82, 10]     — divide
+# [38, 27] [43, 3] | [9, 82] [10]   — divide ulit
+# [27, 38] [3, 43] | [9, 82] [10]   — sort & merge
+# [3, 27, 38, 43] | [9, 10, 82]     — merge
+# [3, 9, 10, 27, 38, 43, 82]        — final merge</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Quick Sort</h2>
+      <p>Ang <strong>quick sort</strong> ay pumipili ng <strong>pivot</strong>, pagkatapos ay pinaghihiwalay ang array sa dalawa: mga element na mas maliit sa pivot (left) at mas malaki (right). Recursively nito sini-sort ang dalawang partitions. Average ay <strong>O(n log n)</strong>, worst case ay <strong>O(n^2)</strong>.</p>
+
+      <pre><code>def quick_sort(arr):
+    """Quick Sort — O(n log n) average, O(n^2) worst case."""
+    if len(arr) <= 1:
+        return arr
+
+    pivot = arr[-1]  # piliin ang last element bilang pivot
+
+    # Partition
+    left = [x for x in arr[:-1] if x <= pivot]
+    right = [x for x in arr[:-1] if x > pivot]
+
+    # Recursively sort at pagsamahin
+    return quick_sort(left) + [pivot] + quick_sort(right)
+
+# In-place version (mas memory-efficient)
+def quick_sort_inplace(arr, low=0, high=None):
+    if high is None:
+        high = len(arr) - 1
+    if low < high:
+        pi = partition(arr, low, high)
+        quick_sort_inplace(arr, low, pi - 1)
+        quick_sort_inplace(arr, pi + 1, high)
+    return arr
+
+def partition(arr, low, high):
+    pivot = arr[high]
+    i = low - 1
+    for j in range(low, high):
+        if arr[j] <= pivot:
+            i += 1
+            arr[i], arr[j] = arr[j], arr[i]
+    arr[i + 1], arr[high] = arr[high], arr[i + 1]
+    return i + 1
+
+data = [38, 27, 43, 3, 9, 82, 10]
+print(f"Original: {data}")
+quick_sort_inplace(data)
+print(f"Sorted:   {data}")</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Ang quick sort ay mas mabilis sa practice kaysa merge sort dahil sa <strong>in-place</strong> nature nito (kaunting extra memory). Pero ang merge sort ay may guarantee na O(n log n) kahit ano pa ang input."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Heap Sort</h2>
+      <p>Ang <strong>heap sort</strong> ay gumagamit ng heap data structure. Una, ginagawa ang array na max-heap (heapify), pagkatapos ay paulit-ulit na inaalis ang root (max element) at inilalagay sa dulo:</p>
+
+      <pre><code>import heapq
+
+def heap_sort(arr):
+    """Heap Sort — O(n log n), not stable."""
+    heapq.heapify(arr)  # O(n) — gawing min-heap
+    result = []
+    while arr:
+        result.append(heapq.heappop(arr))  # O(log n) each
+    return result
+
+# Manu-manong implementation ng heap sort
+def heap_sort_manual(arr):
+    n = len(arr)
+
+    # Build max-heap
+    for i in range(n // 2 - 1, -1, -1):
+        _heapify(arr, n, i)
+
+    # Extract elements one by one
+    for i in range(n - 1, 0, -1):
+        arr[i], arr[0] = arr[0], arr[i]  # swap root with end
+        _heapify(arr, i, 0)
+
+    return arr
+
+def _heapify(arr, n, i):
+    largest = i
+    left = 2 * i + 1
+    right = 2 * i + 2
+
+    if left < n and arr[left] > arr[largest]:
+        largest = left
+    if right < n and arr[right] > arr[largest]:
+        largest = right
+    if largest != i:
+        arr[i], arr[largest] = arr[largest], arr[i]
+        _heapify(arr, n, largest)
+
+data = [38, 27, 43, 3, 9, 82, 10]
+print(f"Original: {data}")
+heap_sort_manual(data)
+print(f"Sorted:   {data}")</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Stability</h2>
+      <p>Ang <strong>stability</strong> ay tungkol sa pagpapanatili ng relative order ng mga elements na may parehong value. Halimbawa, kung may records kang (Alice, 25) at (Bob, 25), ang stable sort ay pananatilihin ang order na Alice bago si Bob.</p>
+
+      <table>
+        <tr>
+          <th>Algorithm</th>
+          <th>Time (Avg)</th>
+          <th>Time (Worst)</th>
+          <th>Space</th>
+          <th>Stable?</th>
+        </tr>
+        <tr>
+          <td>Merge Sort</td>
+          <td>O(n log n)</td>
+          <td>O(n log n)</td>
+          <td>O(n)</td>
+          <td>Yes</td>
+        </tr>
+        <tr>
+          <td>Quick Sort</td>
+          <td>O(n log n)</td>
+          <td>O(n^2)</td>
+          <td>O(log n)</td>
+          <td>No</td>
+        </tr>
+        <tr>
+          <td>Heap Sort</td>
+          <td>O(n log n)</td>
+          <td>O(n log n)</td>
+          <td>O(1)</td>
+          <td>No</td>
+        </tr>
+      </table>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang Python's built-in <code>sorted()</code> at <code>list.sort()</code> ay gumagamit ng <strong>Timsort</strong> — isang hybrid sorting algorithm na pinagsamang merge sort at insertion sort. Ito ay O(n log n) at stable. Sa practice, gamitin ito sa halip na mag-implement ng sarili mo, maliban na lang kung may special reason.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang worst-case time complexity ng merge sort?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> O(n)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> O(n^2)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> O(n log n)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang worst-case scenario ng quick sort?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Kapag random ang data</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Kapag naka-sort na ang data at ang pivot ay laging nasa dulo</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Kapag maraming duplicates</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Alin sa mga sumusunod na efficient sort ang HINDI in-place?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Merge sort (gumagamit ng extra O(n) space)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Quick sort (in-place)</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Heap sort (in-place)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Merge Sort vs Quick Sort</h3>
+        <p>I-implement ang merge sort at quick sort. I-compare ang kanilang speeds sa malaking array (10,000 items).</p>
+        <ul>
+          <li>Gumawa ng random array na may 10,000 integers</li>
+          <li>I-time ang merge sort at quick sort sa parehong array</li>
+          <li>Gumawa ng kopya ng array para sa bawat sort para patas ang comparison</li>
+          <li>I-print ang resulta at i-explain kung bakit mas mabilis ang isa</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li><strong>Merge sort</strong> — O(n log n), stable, divide and conquer, O(n) extra space</li>
+        <li><strong>Quick sort</strong> — O(n log n) average, O(n^2) worst, in-place, hindi stable</li>
+        <li><strong>Heap sort</strong> — O(n log n), in-place, hindi stable</li>
+        <li>Ang <strong>stability</strong> ay pagpapanatili ng relative order ng equal elements</li>
+        <li>Sa practice, gamitin ang Python's <code>sorted()</code> o <code>.sort()</code> (Timsort)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.toptal.com/developers/sorting-algorithms" target="_blank">Toptal: Sorting Algorithms Animations</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'c', q2: 'b', q3: 'a' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0502: SQL (Structured Query Language)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>SQL (Structured Query Language)</h1>
+      <p><em>Ang wika ng databases — pagsulat ng queries.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Magsulat ng basic SQL queries (DDL at DML).
+      </div>
+
+      <h2>DDL — Data Definition Language</h2>
+      <p>Ang DDL ay ginagamit para i-define ang structure ng database:</p>
+      <ul>
+        <li><strong>CREATE TABLE</strong> — gumawa ng bagong table</li>
+        <li><strong>ALTER TABLE</strong> — modify existing table (add/drop columns)</li>
+        <li><strong>DROP TABLE</strong> — delete table at ang data nito</li>
+      </ul>
+      <pre><code>-- DDL examples
+CREATE TABLE students (
+    id INTEGER PRIMARY KEY,
+    name TEXT NOT NULL,
+    course TEXT,
+    year INTEGER
+);
+
+ALTER TABLE students ADD COLUMN email TEXT;
+DROP TABLE students;</code></pre>
+
+      <h2>DML — Data Manipulation Language</h2>
+      <p>Ang DML ay para sa pagma-manipulate ng data sa loob ng tables:</p>
+      <ul>
+        <li><strong>SELECT</strong> — kumuha ng data</li>
+        <li><strong>INSERT</strong> — magdagdag ng bagong rows</li>
+        <li><strong>UPDATE</strong> — magbago ng existing rows</li>
+        <li><strong>DELETE</strong> — magtanggal ng rows</li>
+      </ul>
+      <pre><code>-- DML examples
+INSERT INTO students (id, name, course, year)
+VALUES (1, 'Ana', 'BSCS', 2);
+
+UPDATE students SET year = 3 WHERE id = 1;
+DELETE FROM students WHERE id = 1;
+SELECT * FROM students;</code></pre>
+
+      <h2>Filtering — WHERE, AND, OR, IN, BETWEEN, LIKE</h2>
+      <p>Gamit ang <strong>WHERE</strong> clause para i-filter ang results. Pwedeng gumamit ng logical operators: AND, OR, NOT. Pati na rin: IN (check if value in list), BETWEEN (range check), LIKE (pattern matching — % para sa any sequence, _ para sa single character).</p>
+      <pre><code>-- Filtering examples
+SELECT * FROM students WHERE course = 'BSCS';
+SELECT * FROM students WHERE year >= 2 AND course = 'BSIT';
+SELECT * FROM students WHERE name LIKE 'A%';
+SELECT * FROM students WHERE id IN (1, 3, 5);
+SELECT * FROM students WHERE year BETWEEN 1 AND 3;</code></pre>
+
+      <h2>Aggregation — COUNT, SUM, AVG, GROUP BY, HAVING</h2>
+      <p>Ang <strong>aggregate functions</strong> ay nagco-compute ng single value mula sa multiple rows:</p>
+      <ul>
+        <li><strong>COUNT</strong> — bilang ng rows</li>
+        <li><strong>SUM</strong> — kabuuan ng values</li>
+        <li><strong>AVG</strong> — average</li>
+        <li><strong>MIN/MAX</strong> — minimum/maximum</li>
+      </ul>
+      <p>Ang <strong>GROUP BY</strong> ay nag-grupo ng rows na may parehong values. Ang <strong>HAVING</strong> ay parang WHERE pero para sa grouped data.</p>
+      <pre><code>-- Aggregation
+SELECT course, COUNT(*) as num_students
+FROM students
+GROUP BY course;
+
+SELECT course, AVG(year) as avg_year
+FROM students
+GROUP BY course
+HAVING COUNT(*) > 5;</code></pre>
+
+      <h2>Joins — INNER JOIN, LEFT JOIN, RIGHT JOIN</h2>
+      <p>Ang <strong>JOIN</strong> ay nagsasama ng rows mula sa dalawa o higit pang tables based sa related column:</p>
+      <ul>
+        <li><strong>INNER JOIN</strong> — rows na may match sa parehong tables</li>
+        <li><strong>LEFT JOIN</strong> — lahat ng rows sa left table, kahit walang match sa right</li>
+        <li><strong>RIGHT JOIN</strong> — lahat ng rows sa right table, kahit walang match sa left</li>
+      </ul>
+      <pre><code>-- Joins
+SELECT s.name, c.name as course_name
+FROM students s
+INNER JOIN courses c ON s.course = c.code;
+
+-- Using Python's sqlite3
+import sqlite3
+conn = sqlite3.connect(':memory:')
+c = conn.cursor()
+c.execute('''CREATE TABLE students (id, name, course)''')
+c.execute("INSERT INTO students VALUES (1, 'Ana', 'BSCS')")
+c.execute("SELECT * FROM students")
+print(c.fetchall())</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Gamitin ang <code>EXPLAIN QUERY PLAN</code> sa SQLite para makita kung paano ine-execute ng database engine ang query mo.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Mag-ingat sa SQL injection — huwag mag-concatenate ng user input directly sa SQL string. Gumamit ng parameterized queries (?, %s).
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ginagawa ng SELECT?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> kumukuha ng rows</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> gumagawa ng tables</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> nagde-delete ng databases</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang GROUP BY ay ginagamit kasama ng?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> WHERE</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> aggregate functions</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> JOIN</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang ibinabalik ng INNER JOIN?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> lahat ng rows</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> matching rows lang</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> non-matching rows</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Student Database with sqlite3</h3>
+        <p>Create a student database with sqlite3 in Python — execute CREATE, INSERT, SELECT, JOIN queries.</p>
+        <ul>
+          <li>Create tables: students, courses, enrollments</li>
+          <li>Insert sample data (at least 5 students, 3 courses)</li>
+          <li>Write SELECT queries with filtering and aggregation</li>
+          <li>Write a JOIN query to combine students and courses</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>DDL: CREATE, ALTER, DROP — define database structure</li>
+        <li>DML: SELECT, INSERT, UPDATE, DELETE — manipulate data</li>
+        <li>Filtering: WHERE, AND, OR, IN, BETWEEN, LIKE</li>
+        <li>Aggregation: COUNT, SUM, AVG, GROUP BY, HAVING</li>
+        <li>Joins: INNER JOIN (match), LEFT/RIGHT JOIN (include non-matching)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.sqlitetutorial.net/" target="_blank">SQLite Tutorial</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

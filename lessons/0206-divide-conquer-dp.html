@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0206: Divide & Conquer / DP</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Divide & Conquer / Dynamic Programming</h1>
+      <p><em>Hatiin ang problema, solver ng paisa-isa, at i-store ang resulta.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang divide and conquer at dynamic programming patterns.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Divide and Conquer</h2>
+      <p>Ang <strong>divide and conquer</strong> ay isang algorithm design paradigm na may tatlong steps:</p>
+      <ol>
+        <li><strong>Divide</strong> — hatiin ang problema sa mas maliliit na subproblems</li>
+        <li><strong>Conquer</strong> — i-solve ang bawat subproblem (recursively)</li>
+        <li><strong>Combine</strong> — pagsamahin ang mga solution para sa original problem</li>
+      </ol>
+
+      <p>Classic examples:</p>
+      <ul>
+        <li><strong>Merge Sort</strong> — divide array in half, sort halves, merge</li>
+        <li><strong>Quick Sort</strong> — partition, sort partitions</li>
+        <li><strong>Binary Search</strong> — divide search space in half, search appropriate half</li>
+      </ul>
+
+      <pre><code># Binary Search as Divide and Conquer
+def binary_search(arr, target):
+    """Divide and conquer search — O(log n)."""
+    if not arr:
+        return False
+
+    mid = len(arr) // 2
+
+    if arr[mid] == target:
+        return True
+    elif target < arr[mid]:
+        return binary_search(arr[:mid], target)  # left half
+    else:
+        return binary_search(arr[mid + 1:], target)  # right half
+
+data = [1, 3, 5, 7, 9, 11, 13]
+print(binary_search(data, 7))   # True
+print(binary_search(data, 2))   # False</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Dynamic Programming</h2>
+      <p>Ang <strong>Dynamic Programming (DP)</strong> ay ginagamit kapag ang problema ay may:</p>
+      <ul>
+        <li><strong>Overlapping Subproblems</strong> — pare-parehong subproblems ang kailangan i-solve nang paulit-ulit</li>
+        <li><strong>Optimal Substructure</strong> — ang optimal solution ng problema ay galing sa optimal solutions ng subproblems nito</li>
+      </ul>
+
+      <p>Dalawang approaches sa DP:</p>
+      <ul>
+        <li><strong>Top-Down (Memoization)</strong> — recursion + caching</li>
+        <li><strong>Bottom-Up (Tabulation)</strong> — iterative, magsimula sa smallest subproblems at umakyat</li>
+      </ul>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Fibonacci: Without vs With DP</h2>
+      <pre><code>import time
+
+# WITHOUT DP — O(2^n)
+def fib_naive(n):
+    if n <= 1:
+        return n
+    return fib_naive(n - 1) + fib_naive(n - 2)
+
+# WITH DP (Memoization) — O(n), top-down
+def fib_memo(n, memo=None):
+    if memo is None:
+        memo = {}
+    if n in memo:
+        return memo[n]
+    if n <= 1:
+        return n
+    memo[n] = fib_memo(n - 1, memo) + fib_memo(n - 2, memo)
+    return memo[n]
+
+# WITH DP (Tabulation) — O(n), bottom-up
+def fib_tab(n):
+    if n <= 1:
+        return n
+    dp = [0] * (n + 1)
+    dp[1] = 1
+    for i in range(2, n + 1):
+        dp[i] = dp[i - 1] + dp[i - 2]
+    return dp[n]
+
+# Compare speeds
+n = 35
+start = time.time()
+result = fib_memo(n)
+end = time.time()
+print(f"Fibonacci({n}) = {result}")
+print(f"Memo: {end - start:.4f} seconds")
+
+# Warning: huwag subukan ang fib_naive(40) — sobrang bagal!
+# fib_naive(40) would take ~30 seconds
+# fib_naive(50) would take ~30 minutes</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Memoization = 'memory' + 'optimization'. Ini-store ang results ng expensive function calls para kapag kailangan ulit, ibalik na lang ang stored value imbes na i-compute."
+      </div>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Classic DP Problems</h2>
+
+      <p><strong>1. Coin Change</strong> — anong minimum na coins para maabot ang target amount?</p>
+      <pre><code>def coin_change(coins, amount):
+    """Minimum coins para maabot ang amount."""
+    # Tabulation: dp[i] = min coins for amount i
+    dp = [float('inf')] * (amount + 1)
+    dp[0] = 0
+
+    for i in range(1, amount + 1):
+        for coin in coins:
+            if coin <= i:
+                dp[i] = min(dp[i], dp[i - coin] + 1)
+
+    return dp[amount] if dp[amount] != float('inf') else -1
+
+coins = [1, 2, 5]
+print(f"Min coins for 11: {coin_change(coins, 11)}")  # 3 (5+5+1)
+print(f"Min coins for 3: {coin_change(coins, 3)}")   # 2 (2+1)</code></pre>
+
+      <p><strong>2. 0/1 Knapsack</strong> — pumili ng items na may weights at values para ma-maximize ang value sa loob ng weight capacity:</p>
+      <pre><code>def knapsack(weights, values, capacity):
+    """0/1 Knapsack — maximize value sa loob ng capacity."""
+    n = len(weights)
+    # dp[i][w] = max value using first i items at weight limit w
+    dp = [[0] * (capacity + 1) for _ in range(n + 1)]
+
+    for i in range(1, n + 1):
+        for w in range(capacity + 1):
+            if weights[i - 1] <= w:
+                # Pwedeng isama o hindi
+                dp[i][w] = max(
+                    values[i - 1] + dp[i - 1][w - weights[i - 1]],
+                    dp[i - 1][w]
+                )
+            else:
+                # Hindi kasya
+                dp[i][w] = dp[i - 1][w]
+
+    return dp[n][capacity]
+
+weights = [2, 3, 4, 5]
+values = [3, 4, 5, 6]
+capacity = 5
+print(f"Max value: {knapsack(weights, values, capacity)}")  # 7</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Hindi lahat ng problema ay kayang i-solve ng DP. Kailangan ng <strong>optimal substructure</strong> — dapat ang optimal solution ng buong problema ay galing sa optimal solutions ng subproblems nito. Kung hindi, hindi magwo-work ang DP.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ini-store ng DP para maiwasan ang repeated computation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Results ng subproblems</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Original input</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Random values</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang memoization (top-down DP) ay gumagamit ng:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Loop lang</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Recursion + caching (dict)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Queue at stack</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Alin sa mga sumusunod ang example ng divide and conquer algorithm?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Linear search</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Bubble sort</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Merge sort</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Fibonacci Speed Comparison</h3>
+        <p>I-implement ang Fibonacci nang may at walang memoization. I-compare ang speeds para sa n=40.</p>
+        <ul>
+          <li>I-implement ang <code>fib_naive(n)</code> (without memo)</li>
+          <li>I-implement ang <code>fib_memo(n)</code> (with memoization)</li>
+          <li>I-time ang pareho para sa n=40 gamit ang <code>time</code> module</li>
+          <li>Obserbahan ang sobrang laking difference ng oras</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li><strong>Divide and Conquer</strong> — divide, conquer recursively, combine</li>
+        <li><strong>Dynamic Programming</strong> — para sa problems na may overlapping subproblems</li>
+        <li><strong>Memoization</strong> — top-down, recursion + cache</li>
+        <li><strong>Tabulation</strong> — bottom-up, iterative, dp array</li>
+        <li>Ang DP ay nagko-convert ng exponential time sa polynomial time</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/dynamic-programming/" target="_blank">GeeksforGeeks: Dynamic Programming</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'c' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0804: Complexity Classes (P vs NP)</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Complexity Classes (P vs NP)</h1>
+      <p><em>Ang million-dollar question: P = NP ba?</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang complexity classes at ang P vs NP problem.
+      </div>
+
+      <h2>Class P</h2>
+      <p>Ang <strong>P</strong> (Polynomial time) ay ang set ng mga problem na kayang i-solve sa polynomial time — O(n^k) kung saan ang k ay constant. Ito ang mga problem na "easy" o "tractable."</p>
+      <pre><code># P problems — polynomial time ang solution
+# Sorting:    O(n log n)
+# Searching:  O(log n) sa binary search
+# Shortest path: O(V + E log V) sa Dijkstra
+# Matrix multiplication: O(n^3)</code></pre>
+
+      <h2>Class NP</h2>
+      <p>Ang <strong>NP</strong> (Nondeterministic Polynomial time) ay ang set ng mga problem na ang <strong>solution ay pwedeng i-verify</strong> sa polynomial time. Hindi ibig sabihin ay "non-polynomial" — kung may solution ka, pwedeng i-check ng mabilis kung tama ito.</p>
+      <p>Halimbawa: ang Sudoku. Mahirap hanapin ang solution, pero kung bigyan ka ng solved Sudoku board, madali lang i-verify kung tama ang pagkakalagay ng numbers.</p>
+
+      <h2>NP-Complete</h2>
+      <p>Ang <strong>NP-Complete</strong> problems ang pinakamahirap sa NP. Kung may makahanap ng polynomial-time algorithm para sa isang NP-Complete problem, lahat ng problems sa NP ay masosolve sa polynomial time din.</p>
+      <pre><code># Sikat na NP-Complete Problems
+# SAT (Boolean Satisfiability)
+# Traveling Salesman Problem (TSP)
+# Knapsack Problem
+# Graph Coloring
+# Subset Sum</code></pre>
+
+      <h2>Polynomial-Time Reduction</h2>
+      <p>Ang reduction ay pagko-convert ng problem A papuntang problem B. Kung kaya mong i-reduce ang A sa B sa polynomial time, at ang B ay nasa P, nasa P din ang A. Ginagamit ito para patunayan na ang isang problema ay NP-Complete.</p>
+
+      <h2>P vs NP</h2>
+      <p>Ang tanong na <strong>P = NP?</strong> ay isa sa 7 Millennium Prize Problems ng Clay Mathematics Institute ($1M prize). Kung P = NP, lahat ng problems na madaling i-verify ay madali ring i-solve. Kung P ≠ NP (ito ang pinaniniwalaan ng majority), may mga problem na mahirap i-solve kahit madaling i-verify.</p>
+      <p>Most computer scientists believe <strong>P ≠ NP</strong>, pero walang nakapag-prove nito.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Ang P vs NP ay parang paghanap ng susi sa madilim na kwarto. Ang P ay kung may switch ka na agad na sisindi ang ilaw. Ang NP ay kung may nagbigay sa iyo ng flashlight — mahirap hanapin ang susi, pero kung may nagbigay ng susi, madali mong ma-verify na ito ang tama. Ang tanong: pareho lang ba sila ng hirap?
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag malito: ang NP ay "Nondeterministic Polynomial" hindi "Non-Polynomial." May mga problem sa NP na nasa P din. At may mga problem na hindi sa NP (mas mahirap pa) — tinatawag na NP-Hard.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ang P problems ay nasolve sa anong time?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Exponential</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Polynomial</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> No solution</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ibig sabihin ng NP?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Non-polynomial</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Nondeterministic polynomial</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> No problem</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang NP-Complete ay?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Easiest in NP</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Hardest in NP</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Outside NP</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Subset Sum Brute-Force</h3>
+        <p>I-implement ang brute-force solution para sa subset sum problem (NP-Complete). I-observe ang exponential complexity.</p>
+        <pre><code>def subset_sum(numbers, target):
+    """Brute-force: try all subsets. O(2^n) complexity."""
+    n = len(numbers)
+    for mask in range(1 << n):
+        subset_sum = 0
+        subset = []
+        for i in range(n):
+            if mask & (1 << i):
+                subset_sum += numbers[i]
+                subset.append(numbers[i])
+        if subset_sum == target:
+            return subset
+    return None
+
+# Test
+numbers = [3, 1, 4, 2, 8, 6]
+target = 11
+result = subset_sum(numbers, target)
+print(f"Numbers: {numbers}")
+print(f"Target: {target}")
+print(f"Subset found: {result}")
+
+# Analysis
+# 2^n subsets -> exponential time
+# For n=20: ~1M subsets
+# For n=30: ~1B subsets (masyadong mabagal)
+# Ito ang dahilan kaya NP-Complete ang subset sum</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Class P — problems solvable in polynomial time (easy)</li>
+        <li>Class NP — problems verifiable in polynomial time (may mabilis na verification)</li>
+        <li>NP-Complete — hardest problems in NP; if one solved, all are solved</li>
+        <li>Polynomial-time reduction — convert problem A to B in polynomial time</li>
+        <li>P vs NP — $1M question; most believe P ≠ NP</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/p-np-np-complete-np-hard/" target="_blank">GeeksforGeeks: P vs NP</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

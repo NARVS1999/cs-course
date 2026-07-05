@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0407: Security & Protection</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Security & Protection</h1>
+      <p><em>Ang OS bilang gatekeeper — pumipigil sa hindi awtorisadong access.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang protection mechanisms at security concepts sa OS.
+      </div>
+
+      <h2>Protection Domains</h2>
+      <p>Ang <strong>protection domain</strong> ay ang set ng access rights na meron ang isang process. Ang bawat domain ay tumutukoy kung anong resources (files, memory, devices) ang pwedeng i-access at kung anong operations ang pwedeng gawin (read, write, execute). Ang domains ay pwedeng i-associate sa users o processes. Sa Linux, ang domain ay tinutukoy ng UID (user ID) at GID (group ID).</p>
+
+      <h2>Access Control Matrix</h2>
+      <p>Ang <strong>access control matrix</strong> ay isang table kung saan ang rows ay subjects (users, processes) at ang columns ay objects (files, devices). Ang bawat cell ay naglalaman ng permissions (read 'r', write 'w', execute 'x'). Ang matrix ay sparse (karamihan walang access) — kaya hindi ito directly naka-store. Sa halip, ginagamit ang <strong>capability lists</strong> (per subject) o <strong>access control lists (ACL)</strong> (per object).</p>
+      <pre><code># Access control simulation
+class AccessControl:
+    def __init__(self):
+        self.matrix = {}  # {user: {resource: permissions}}
+
+    def add_permission(self, user, resource, perms):
+        if user not in self.matrix:
+            self.matrix[user] = {}
+        self.matrix[user][resource] = perms
+
+    def check_access(self, user, resource, op):
+        if user not in self.matrix:
+            return False
+        perms = self.matrix[user].get(resource, "")
+        return op in perms
+
+    def __str__(self):
+        result = []
+        for user, resources in self.matrix.items():
+            for res, perms in resources.items():
+                result.append(f"{user} -> {res}: {perms}")
+        return "\n".join(result)
+
+acl = AccessControl()
+acl.add_permission("alice", "report.txt", "rw")
+acl.add_permission("bob", "report.txt", "r")
+print(acl.check_access("alice", "report.txt", "w"))  # True
+print(acl.check_access("bob", "report.txt", "w"))    # False</code></pre>
+
+      <h2>Authentication</h2>
+      <p>Ang <strong>authentication</strong> ay proseso ng pag-verify ng identity ng user. Tatlong factors:</p>
+      <ul>
+        <li><strong>Something you know</strong> — password, PIN, security question</li>
+        <li><strong>Something you have</strong> — smart card, security token, phone (2FA)</li>
+        <li><strong>Something you are</strong> — biometrics (fingerprint, face ID, iris)</li>
+      </ul>
+      <p>Ang <strong>2FA (Two-Factor Authentication)</strong> ay gumagamit ng dalawang magkaibang factors para sa mas mataas na security.</p>
+
+      <h2>Malware Types</h2>
+      <ul>
+        <li><strong>Virus</strong> — nakakabit sa legitimate program at nagre-replicate kapag na-execute ang program</li>
+        <li><strong>Worm</strong> — self-replicating, kumakalat sa network nang walang host program</li>
+        <li><strong>Trojan</strong> — nagpapanggap na legitimate program pero may hidden malicious function</li>
+        <li><strong>Ransomware</strong> — nag-e-encrypt ng files at humihingi ng ransom para i-decrypt</li>
+        <li><strong>Spyware</strong> — nagmo-monitor ng user activity nang walang permission</li>
+      </ul>
+
+      <h2>OS Defenses</h2>
+      <ul>
+        <li><strong>Antivirus</strong> — detection at removal ng malware (signature-based, heuristic, behavioral)</li>
+        <li><strong>Firewall</strong> — filters network traffic based on rules (incoming/outgoing)</li>
+        <li><strong>Sandboxing</strong> — isolates program execution (hindi makaka-access sa ibang system resources)</li>
+        <li><strong>User/Kernel Mode Separation</strong> — user mode may limited access; kernel mode may full access. Ang system calls ang tanging daan para humingi ng kernel services.</li>
+      </ul>
+      <pre><code># Simulating user/kernel mode
+class System:
+    def __init__(self):
+        self.mode = "user"
+        self.kernel_memory = [0] * 1024
+
+    def system_call(self, call_number, args):
+        # Switch to kernel mode
+        self.mode = "kernel"
+        result = self.handle_syscall(call_number, args)
+        self.mode = "user"
+        return result
+
+    def handle_syscall(self, call_number, args):
+        if call_number == 1:  # read file
+            return f"Reading file: {args[0]}"
+        elif call_number == 2:  # write file
+            return f"Writing to file: {args[0]}"
+        return "Unknown syscall"
+
+sys = System()
+print(sys.system_call(1, ["data.txt"]))</code></pre>
+
+      <div class="tip">
+        <strong>Tip</strong>
+        Ang principle of least privilege ay dapat na may access lang ang process sa resources na kailangan nito para sa trabaho nito — wala nang higit pa.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Walang 100% na secure na system. Ang layunin ay gawing mas mahal ang pag-atake kaysa sa makukuha ng attacker.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang tinutukoy ng protection domain?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> CPU speed</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> access rights</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> file size</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang ginagawa ng sandboxing?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> pinapabilis ang program</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> ini-isolate ang program</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> binubura ang files</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang kernel mode ay may?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> limited access</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> full access</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> walang access</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Access Control Simulator</h3>
+        <p>Write a Python access control simulation — users, files, at permission checking.</p>
+        <ul>
+          <li>Define User class (username, role)</li>
+          <li>Define File class (name, owner, permissions)</li>
+          <li>Implement check_access(user, file, operation)</li>
+          <li>Test with different users and permission scenarios</li>
+        </ul>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Protection domain = set ng access rights ng isang process</li>
+        <li>Access control matrix = subjects × objects na may rwx permissions</li>
+        <li>Authentication: passwords, 2FA, biometrics</li>
+        <li>Malware: virus, worm, trojan, ransomware</li>
+        <li>OS Defenses: antivirus, firewall, sandboxing, user/kernel mode separation</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/system-security/" target="_blank">GeeksforGeeks — System Security</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

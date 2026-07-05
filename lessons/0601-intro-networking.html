@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0601: Introduction to Networking</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Introduction to Networking</h1>
+      <p><em>Ang network ay layered — parang pagpapadala ng package.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang layered architecture (OSI at TCP/IP) at basic network concepts.
+      </div>
+
+      <h2>What is a Network?</h2>
+      <p>Ang network ay dalawa o higit pang computers na connected sa isa't isa para mag-share ng resources — files, printers, internet connection. Pwedeng wired (Ethernet cable) o wireless (Wi-Fi). Ang communication na ito ay sinusundan ng protocols — rules na nagdidikta kung paano mag-usap ang devices.</p>
+
+      <h2>OSI Model</h2>
+      <p>Ang OSI (Open Systems Interconnection) model ay isang conceptual framework na may 7 layers. Bawat layer ay may specific function:</p>
+      <ul>
+        <li><strong>Physical (Layer 1)</strong> — actual cables, signals, bits</li>
+        <li><strong>Data Link (Layer 2)</strong> — MAC addresses, framing, error detection</li>
+        <li><strong>Network (Layer 3)</strong> — IP addressing, routing</li>
+        <li><strong>Transport (Layer 4)</strong> — TCP/UDP, segmentation, reliability</li>
+        <li><strong>Session (Layer 5)</strong> — session management, connection establishment</li>
+        <li><strong>Presentation (Layer 6)</strong> — data format translation, encryption</li>
+        <li><strong>Application (Layer 7)</strong> — kung saan nakatira ang protocols tulad ng HTTP, FTP, DNS</li>
+      </ul>
+      <p>Mnemonic: "Please Do Not Throw Sausage Pizza Away" (Physical, Data Link, Network, Transport, Session, Presentation, Application).</p>
+
+      <h2>TCP/IP Model</h2>
+      <p>Ang TCP/IP model ay mas simplified — 4 layers lang: Link (combines Physical + Data Link), Internet (Network layer), Transport, at Application (Session + Presentation + Application). Ito ang actual na ginagamit ng internet.</p>
+      <pre><code># TCP/IP Layers vs OSI
+# Application Layer  -> HTTP, FTP, DNS, SMTP
+# Transport Layer    -> TCP, UDP
+# Internet Layer     -> IP, ICMP, ARP
+# Link Layer         -> Ethernet, Wi-Fi</code></pre>
+
+      <h2>Encapsulation</h2>
+      <p>Kapag nag-send ng data, bawat layer ay nag-a-add ng header sa data. Ang tawag dito ay encapsulation. Ang PDU (Protocol Data Unit) ay may iba't ibang pangalan depende sa layer:</p>
+      <ul>
+        <li><strong>Frame</strong> — Data Link layer PDU</li>
+        <li><strong>Packet</strong> — Network layer PDU</li>
+        <li><strong>Segment</strong> — Transport layer PDU</li>
+      </ul>
+      <p>Sa receiving end, removal ng headers ang nangyayari (decapsulation) hanggang makuha ang original data.</p>
+
+      <h2>Network Types</h2>
+      <p><strong>LAN (Local Area Network)</strong> — maliit na area lang (bahay, school, office). <strong>WAN (Wide Area Network)</strong> — malawak (internet itself). <strong>MAN (Metropolitan Area Network)</strong> — nasa pagitan ng LAN at WAN, parang network ng buong city.</p>
+      <p>Ang network edge ay kung saan nakatira ang clients (computers, phones) at servers (web servers, file servers). Ang network core ay ang routers na nagfo-forward ng data papunta sa destination.</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin mong nagpapadala ka ng sulat. Ang sobre ay header, ang laman ay payload. Bawat post office na daraanan ay naglalagay ng bagong selyo — encapsulation.
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag mong kabisaduhin ang lahat ng OSI layers agad. Focus sa Transport, Network, at Application layers — yan ang most relevant sa practical networking.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilan ang layers ng OSI model?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> 4</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> 7</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> 5</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ilan ang layers ng TCP/IP model?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> 7</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 4</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> 6</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang idinaragdag ng bawat layer sa panahon ng encapsulation?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> payload</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> headers</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> encryption</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Get Your Machine's Hostname and IP</h3>
+        <p>Gamitin ang Python's socket module para makuha ang hostname at IP address ng iyong computer. I-print ang results.</p>
+        <pre><code>import socket
+
+hostname = socket.gethostname()
+ip_address = socket.gethostbyname(hostname)
+
+print(f"Hostname: {hostname}")
+print(f"IP Address: {ip_address}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang network ay interconnected devices na nagse-share ng resources</li>
+        <li>OSI model — 7 layers na conceptual framework para maintindihan ang networking</li>
+        <li>TCP/IP model — 4 layers, ito ang actual na gamit ng internet</li>
+        <li>Encapsulation — nag-a-add ng headers habang pababa ang data sa layers</li>
+        <li>Network types: LAN (small), WAN (large), MAN (medium)</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/basics-computer-networking/" target="_blank">GeeksforGeeks: Basics of Computer Networking</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

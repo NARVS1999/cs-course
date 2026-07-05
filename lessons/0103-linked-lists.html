@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0103: Linked Lists</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Linked Lists</h1>
+      <p><em>Hindi magkakatabi sa memory — may pointer na nagdudugtong.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Ma-implement ang singly linked list mula scratch sa Python.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>Node Structure</h2>
+      <p>Ang <strong>linked list</strong> ay isang sequence ng <strong>nodes</strong>. Ang bawat node ay may dalawang bahagi:</p>
+      <ul>
+        <li><strong>Data</strong> — ang actual na value na ini-store</li>
+        <li><strong>Pointer (next)</strong> — reference sa susunod na node sa sequence</li>
+      </ul>
+
+      <pre><code>class Node:
+    """Isang node sa singly linked list."""
+    def __init__(self, data):
+        self.data = data      # ang value
+        self.next = None      # pointer sa next node
+
+# Gumawa ng tatlong nodes
+node1 = Node(10)
+node2 = Node(20)
+node3 = Node(30)
+
+# I-connect ang nodes
+node1.next = node2    # node1 -> node2
+node2.next = node3    # node2 -> node3
+
+# Ngayon: node1 -> node2 -> node3 -> None
+# I-traverse: simula sa node1, sundan ang next pointers
+current = node1
+while current:
+    print(current.data, end=" -> ")  # 10 -> 20 -> 30 ->
+    current = current.next
+print("None")</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Singly Linked List</h2>
+      <p>Ngayon, gagawa tayo ng <code>SinglyLinkedList</code> class na may mga pangunahing operations:</p>
+      <pre><code>class SinglyLinkedList:
+    def __init__(self):
+        self.head = None  # start ng list
+
+    def insert_at_head(self, data):
+        """O(1) — ilagay sa simula."""
+        new_node = Node(data)
+        new_node.next = self.head
+        self.head = new_node
+
+    def insert_at_tail(self, data):
+        """O(n) — ilagay sa dulo."""
+        new_node = Node(data)
+        if not self.head:
+            self.head = new_node
+            return
+        current = self.head
+        while current.next:
+            current = current.next
+        current.next = new_node
+
+    def delete(self, data):
+        """O(n) — tanggalin ang node na may specific data."""
+        if not self.head:
+            return
+        if self.head.data == data:
+            self.head = self.head.next
+            return
+        current = self.head
+        while current.next and current.next.data != data:
+            current = current.next
+        if current.next:
+            current.next = current.next.next
+
+    def display(self):
+        """I-print ang list."""
+        current = self.head
+        while current:
+            print(current.data, end=" -> ")
+            current = current.next
+        print("None")
+
+# Test
+ll = SinglyLinkedList()
+ll.insert_at_head(30)
+ll.insert_at_head(20)
+ll.insert_at_head(10)
+ll.insert_at_tail(40)
+ll.display()          # 10 -> 20 -> 30 -> 40 -> None
+ll.delete(20)
+ll.display()          # 10 -> 30 -> 40 -> None</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Ang linked list ay maganda kung madalas kang mag-insert o mag-delete sa simula (O(1)). Sa array, O(n) ang insert/delete sa simula dahil kailangan mag-shift."
+      </div>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Doubly Linked List</h2>
+      <p>Sa <strong>doubly linked list</strong>, ang bawat node ay may dalawang pointers: <code>prev</code> (sa nakaraang node) at <code>next</code> (sa susunod na node). Mas madali ang backward traversal pero mas maraming memory ang ginagamit.</p>
+      <pre><code>class DoublyNode:
+    def __init__(self, data):
+        self.data = data
+        self.prev = None  # pointer sa nakaraang node
+        self.next = None  # pointer sa susunod na node
+
+class DoublyLinkedList:
+    def __init__(self):
+        self.head = None
+
+    def insert_at_head(self, data):
+        new_node = DoublyNode(data)
+        if self.head:
+            self.head.prev = new_node
+        new_node.next = self.head
+        self.head = new_node
+
+    def display_reverse(self):
+        """I-print mula tail papuntang head."""
+        if not self.head:
+            return
+        # Pumunta muna sa tail
+        current = self.head
+        while current.next:
+            current = current.next
+        # I-traverse pabalik gamit ang prev
+        while current:
+            print(current.data, end=" -> ")
+            current = current.prev
+        print("None")
+
+dll = DoublyLinkedList()
+dll.insert_at_head(30)
+dll.insert_at_head(20)
+dll.insert_at_head(10)
+dll.display_reverse()  # 30 -> 20 -> 10 -> None</code></pre>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Comparison with Arrays</h2>
+      <p>Narito ang comparison ng linked list vs array (Python list):</p>
+      <table>
+        <tr>
+          <th>Operation</th>
+          <th>Array</th>
+          <th>Linked List</th>
+        </tr>
+        <tr>
+          <td>Access by index</td>
+          <td>O(1)</td>
+          <td>O(n)</td>
+        </tr>
+        <tr>
+          <td>Insert at head</td>
+          <td>O(n)</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td>Insert at tail</td>
+          <td>O(1)*</td>
+          <td>O(n)</td>
+        </tr>
+        <tr>
+          <td>Delete at head</td>
+          <td>O(n)</td>
+          <td>O(1)</td>
+        </tr>
+        <tr>
+          <td>Memory</td>
+          <td>Contiguous</td>
+          <td>Scattered (may extra pointer overhead)</td>
+        </tr>
+      </table>
+      <p><em>* Amortized O(1) para sa Python list append. Sa linked list, may O(n) kung walang tail pointer.</em></p>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Ang linked list ay hindi maganda para sa random access. Kung kailangan mong madalas mag-access ng elements by index, mas maganda ang array. Pumili ng tamang data structure para sa iyong use case.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang time complexity ng insert at head sa singly linked list?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> O(1)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> O(n)</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> O(log n)</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ano ang laman ng isang node sa linked list?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Data lang</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Data at pointer (next)</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Pointer lang</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang advantage ng linked list kumpara sa array?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Mas mabilis mag-access by index</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> O(1) insert at head at walang shifting</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Mas kaunting memory ang gamit</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: LinkedList Class</h3>
+        <p>I-implement ang iyong sariling <code>LinkedList</code> class (singly linked) na may mga sumusunod na methods:</p>
+        <ul>
+          <li><code>insert(data)</code> — naglalagay sa dulo</li>
+          <li><code>insert_at(index, data)</code> — naglalagay sa specific position</li>
+          <li><code>delete(data)</code> — nagtatanggal ng node na may specific value</li>
+          <li><code>display()</code> — nagpi-print ng buong list</li>
+          <li><code>search(data)</code> — naghahanap kung may value sa list, returns True/False</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>linked list</strong> ay binubuo ng <strong>nodes</strong> na may data at pointer sa susunod na node</li>
+        <li><strong>Singly linked list</strong> — isang direction lang (next), <strong>doubly</strong> — may prev at next</li>
+        <li>Insert/delete sa <strong>head</strong> ay O(1) — advantage vs array</li>
+        <li>Access by <strong>index</strong> ay O(n) — disadvantage vs array</li>
+        <li>Gumagamit ng extra memory ang linked list para sa pointers</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://realpython.com/linked-lists-python/" target="_blank">Real Python: Linked Lists</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

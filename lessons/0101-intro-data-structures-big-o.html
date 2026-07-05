@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0101: Intro to Data Structures & Big O</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Intro to Data Structures & Big O</h1>
+      <p><em>Bakit kailangan ng data structures? Alamin ang Big O — sukatan ng efficiency.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Intindihin ang data structures, ADT vs implementation, at basic time/space complexity.
+      </div>
+
+      <!-- ======== Section 1 ======== -->
+      <h2>What are Data Structures?</h2>
+      <p>Ang <strong>data structure</strong> ay isang paraan ng pag-organize at pag-store ng data sa computer para maging efficient ang paggamit nito. Isipin mo na parang iba't ibang uri ng lalagyan: may box, may cabinet, may folder — depende sa gamit, iba-iba ang kailangan.</p>
+
+      <p>Mahalagang maintindihan ang pagkakaiba ng <strong>Abstract Data Type (ADT)</strong> at <strong>implementation</strong>:</p>
+      <ul>
+        <li><strong>ADT</strong> — ang "ano" ng data structure. Halimbawa: list — isang collection ng items na may order.</li>
+        <li><strong>Implementation</strong> — ang "paano". Halimbawa: ang list ay pwedeng i-implement gamit ang array o linked list.</li>
+      </ul>
+
+      <p>Sa Python, ang built-in na <code>list</code> ay isang ADT na na-implement bilang <strong>dynamic array</strong> sa ilalim ng hood:</p>
+      <pre><code># Python list — ADT na dynamic array ang implementation
+fruits = ["apple", "banana", "cherry"]
+fruits.append("date")      # O(1) amortized
+fruits.insert(0, "avocado")  # O(n) — need mag-shift ng elements
+print(fruits[2])           # O(1) — direct access</code></pre>
+
+      <!-- ======== Section 2 ======== -->
+      <h2>Why Data Structures Matter</h2>
+      <p>Ang pagpili ng tamang data structure ay kritikal. Imagine mo itong mga analogy:</p>
+      <ul>
+        <li><strong>List / Array</strong> — parang bookshelf: magkakatabi, madaling hanapin kung alam mo ang position</li>
+        <li><strong>Linked List</strong> — parang treasure hunt: bawat clue may pointer sa susunod na clue</li>
+        <li><strong>Stack</strong> — parang stack ng pinggan: yung huling nilagay, siya unang kukunin (LIFO)</li>
+        <li><strong>Queue</strong> — parang pila sa jeep: nauna, nauuna (FIFO)</li>
+        <li><strong>Hash Table</strong> — parang diksyunaryo: hanapin ang salita, agad makita ang meaning</li>
+        <li><strong>Tree</strong> — parang family tree: may hierarchy, may parent-child relationships</li>
+        <li><strong>Graph</strong> — parang mapa: mga lugar na konektado ng mga daan</li>
+      </ul>
+
+      <!-- ======== Section 3 ======== -->
+      <h2>Big O Notation Preview</h2>
+      <p>Ang <strong>Big O notation</strong> ay ang paraan natin para sukatin kung gaano kabilis (time complexity) o kung gaano karaming memory (space complexity) ang ginagamit ng isang algorithm. Tinitingnan natin ang <strong>worst-case scenario</strong> habang lumalaki ang input size (n).</p>
+
+      <p>Mga common Big O classes:</p>
+      <pre><code># O(1) — Constant time: hindi nagbabago kahit gaano kalaki ang input
+def get_first(items):
+    return items[0]        # isang step lang, lagi
+
+# O(n) — Linear time: tumataas nang proportional sa input size
+def find_item(items, target):
+    for item in items:     # pwedeng umabot ng n steps
+        if item == target:
+            return True
+    return False
+
+# O(n^2) — Quadratic time: nested loops
+def print_pairs(items):
+    for i in items:        # outer loop: n times
+        for j in items:    # inner loop: n times
+            print(i, j)    # total: n * n = n^2 steps</code></pre>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        "Ang O(1) ay parang pagkuha ng libro sa shelf kung alam mo exactly kung saan ito nakalagay. Ang O(n) ay parang paghahanap ng susi sa isang drawer — kailangan dumaan sa lahat."
+      </div>
+
+      <!-- ======== Section 4 ======== -->
+      <h2>Measuring Time with Python</h2>
+      <p>Pwede nating gamitin ang <code>time</code> module para makita ang actual na pagkakaiba ng performance:</p>
+      <pre><code>import time
+
+n = 1000000
+my_list = list(range(n))
+
+# O(1) — append sa dulo
+start = time.time()
+my_list.append(999999)
+end = time.time()
+print(f"Append: {end - start:.6f} seconds")
+
+# O(n) — insert sa simula
+start = time.time()
+my_list.insert(0, -1)
+end = time.time()
+print(f"Insert at 0: {end - start:.6f} seconds")
+# Mapapansin mong mas matagal ang insert(0) dahil kailangan
+// mag-shift ng lahat ng elements sa kanan</code></pre>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag malito: ang O(1) ay hindi ibig sabihin na "1 second" ang bilis. Ibig sabihin ay constant ang steps — hindi nag-iiba kahit lumaki ang input.
+      </div>
+
+      <!-- ======== Quiz ======== -->
+      <h2>Quick Quiz</h2>
+
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ano ang ibig sabihin ng ADT (Abstract Data Type)?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Ang actual na implementation ng data structure</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Ang abstract na definition ng behavior at operations ng data structure, hindi ang implementation</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Isang uri ng data type sa Python</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">2. Ang O(1) time complexity ay nangangahulugang:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Constant ang bilis, hindi nagbabago kahit gaano kalaki ang input</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> 1 second lang ang runtime</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Isang beses lang gumagana ang algorithm</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ang Python list ay isang:</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Static array — fixed size, hindi pwedeng palakihin</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> Dynamic array — kusa lumalaki kapag kinakailangan</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Linked list — hindi contiguous sa memory</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <!-- ======== Project ======== -->
+      <div class="project">
+        <h3>Mini-Project: Time Comparison Script</h3>
+        <p>Sumulat ng Python script na nagko-compare ng dalawang operations: <code>list.append()</code> vs <code>list.insert(0, ...)</code>. Gamitin ang <code>time</code> module para sukatin ang difference.</p>
+        <ul>
+          <li>Gumawa ng list na may 100,000 random numbers</li>
+          <li>Time kung gaano katagal ang 1000 append operations</li>
+          <li>Time kung gaano katagal ang 1000 insert(0) operations</li>
+          <li>I-print ang results at explain kung bakit may difference</li>
+        </ul>
+      </div>
+
+      <!-- ======== Summary ======== -->
+      <h2>Summary</h2>
+      <ul>
+        <li>Ang <strong>data structure</strong> ay paraan ng pag-organize ng data para maging efficient</li>
+        <li>Ang <strong>ADT</strong> ay ang "ano" (behavior), ang <strong>implementation</strong> ay ang "paano" (actual code)</li>
+        <li>Ang <strong>Big O notation</strong> ay sumusukat ng efficiency ng algorithm habang lumalaki ang input</li>
+        <li>Mahalaga ang pagpili ng tamang data structure para sa tamang sitwasyon</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong>
+        Review the material or ask for clarification. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/data-structures/" target="_blank">GeeksforGeeks: Data Structures</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'b', q2: 'a', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>

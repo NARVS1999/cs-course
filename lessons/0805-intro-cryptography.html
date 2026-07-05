@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>0805: Introduction to Cryptography</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <script>if (localStorage.getItem("theme") === "dark") document.documentElement.setAttribute("data-theme", "dark");</script>
+</head>
+<body>
+<button class="theme-toggle" id="themeToggle">&#9788;</button>
+<div class="lesson-layout">
+  <aside class="lesson-sidebar" id="lesson-sidebar"></aside>
+  <main class="lesson-main">
+    <div class="lesson-container">
+
+      <h1>Introduction to Cryptography</h1>
+      <p><em>Sining ng secure na komunikasyon sa harap ng kalaban.</em></p>
+
+      <div class="info">
+        <strong>Goal ng Lesson na Ito</strong>
+        Maunawaan ang basic cryptographic concepts at algorithms.
+      </div>
+
+      <h2>Cryptography Goals</h2>
+      <p>Ang cryptography ay may apat na pangunahing goals:</p>
+      <ul>
+        <li><strong>Confidentiality</strong> — hindi mababasa ng unauthorized persons</li>
+        <li><strong>Integrity</strong> — hindi nababago ang data nang hindi napapansin</li>
+        <li><strong>Authentication</strong> — mapatunayan kung sino ang sender</li>
+        <li><strong>Non-repudiation</strong> — hindi pwedeng itanggi ng sender na siya ang nagpadala</li>
+      </ul>
+
+      <h2>Symmetric Encryption</h2>
+      <p>Gamit ang <strong>parehong key</strong> para mag-encrypt at mag-decrypt. Mabilis pero may problema sa key distribution — paano mo ibibigay ang key sa receiver nang hindi nahaharangan ng kalaban? Examples: AES, DES, at ang simpleng Caesar cipher.</p>
+      <pre><code># Caesar Cipher: shift letters by fixed number
+# Key = 3
+# Plaintext:  HELLO
+# Ciphertext: KHOOR
+# (H->K, E->H, L->O, L->O, O->R)</code></pre>
+
+      <h2>Asymmetric Encryption</h2>
+      <p>Gamit ang <strong>key pair</strong>: public key (pwedeng i-share) at private key (secret). I-encrypt gamit ang public key ng receiver, siya lang ang makakadecrypt gamit ang private key niya. Solves ang key distribution problem. Example: RSA.</p>
+      <pre><code># Asymmetric (RSA simplified)
+# Alice generates: public_key, private_key
+# Alice shares: public_key
+# Bob encrypts message using Alice's public_key
+# Alice decrypts using her private_key
+# Kahit maharang ang message, hindi ito mababasa
+# dahil walang private_key ang attacker</code></pre>
+
+      <h2>Hash Functions</h2>
+      <p>Ang hash function ay <strong>one-way</strong> — hindi pwedeng i-reverse ang output para makuha ang input. Properties: deterministic (same input = same hash), collision-resistant (mahirap maghanap ng dalawang inputs na pareho ang hash). Examples: SHA-256, MD5 (broken).</p>
+      <pre><code># SHA-256 hash example
+# "hello" -> 2cf24dba5fb0a30e26e83b2ac5b9e29e1b161e5c1fa7425e73043362938b9824
+# "Hello" -> 185f8db32271fe25f561a6fc938b2e264306ec304eda518007d1764826381969
+# Kahit isang letter lang ang pinagkaiba, sobrang iba ang hash</code></pre>
+
+      <h2>Applications</h2>
+      <p>Ginagamit ang cryptography sa: <strong>HTTPS</strong> (TLS/SSL), <strong>blockchain</strong> (hash chains, digital signatures), <strong>secure messaging</strong> (end-to-end encryption sa WhatsApp/Messenger), <strong>digital signatures</strong> (verify authenticity ng documents).</p>
+
+      <div class="tip">
+        <strong>Taglish Tip</strong>
+        Isipin ang symmetric encryption parang padlock na may iisang susi. Pareho kayong may kopya ng susi — pwedeng i-lock at i-unlock ng kahit sino sa inyo. Ang asymmetric ay parang mailbox — kahit sino pwedeng mag-drop ng sulat (public key), pero ikaw lang ang may susi para buksan (private key).
+      </div>
+
+      <div class="warning">
+        <strong>Warning</strong>
+        Huwag gumawa ng sarili mong cryptographic algorithm! Kahit "mukhang mahirap i-crack" sa iyo, siguradong may mga weakness na hindi mo alam. Gumamit ng standard, well-tested algorithms tulad ng AES, RSA, at SHA-256.
+      </div>
+
+      <h2>Quick Quiz</h2>
+      <div class="quiz-item">
+        <div class="quiz-question">1. Ilang keys ang ginagamit ng symmetric encryption?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q1" value="a"> Isa</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="b"> Dalawa</label>
+          <label class="quiz-option"><input type="radio" name="q1" value="c"> Wala</label>
+        </div>
+        <div class="quiz-feedback" id="feedback1"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">2. Anong uri ng encryption ang RSA?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q2" value="a"> Symmetric</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="b"> Asymmetric</label>
+          <label class="quiz-option"><input type="radio" name="q2" value="c"> Hash</label>
+        </div>
+        <div class="quiz-feedback" id="feedback2"></div>
+      </div>
+      <div class="quiz-item">
+        <div class="quiz-question">3. Ano ang property ng hash function?</div>
+        <div class="quiz-options">
+          <label class="quiz-option"><input type="radio" name="q3" value="a"> Reversible</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="b"> One-way</label>
+          <label class="quiz-option"><input type="radio" name="q3" value="c"> Encrypts</label>
+        </div>
+        <div class="quiz-feedback" id="feedback3"></div>
+      </div>
+
+      <button class="quiz-submit" onclick="checkQuiz()">Check Answers</button>
+
+      <div class="project">
+        <h3>Mini-Project: Caesar at Vigenere Cipher</h3>
+        <p>I-implement ang Caesar cipher at Vigenere cipher sa Python.</p>
+        <pre><code>def caesar_encrypt(text, shift):
+    result = []
+    for char in text:
+        if char.isalpha():
+            base = ord('A') if char.isupper() else ord('a')
+            result.append(chr((ord(char) - base + shift) % 26 + base))
+        else:
+            result.append(char)
+    return ''.join(result)
+
+def caesar_decrypt(text, shift):
+    return caesar_encrypt(text, -shift)
+
+def vigenere_encrypt(text, key):
+    result = []
+    key_idx = 0
+    for char in text:
+        if char.isalpha():
+            base = ord('A') if char.isupper() else ord('a')
+            shift = ord(key[key_idx % len(key)]) - base
+            result.append(chr((ord(char) - base + shift) % 26 + base))
+            key_idx += 1
+        else:
+            result.append(char)
+    return ''.join(result)
+
+# Test
+msg = "HELLO"
+print(f"Caesar (+3): {caesar_encrypt(msg, 3)}")
+print(f"Caesar (-3): {caesar_decrypt('KHOOR', 3)}")
+print(f"Vigenere (KEY): {vigenere_encrypt(msg, 'KEY')}")</code></pre>
+      </div>
+
+      <h2>Summary</h2>
+      <ul>
+        <li>Cryptography goals: confidentiality, integrity, authentication, non-repudiation</li>
+        <li>Symmetric (AES) — same key for encrypt/decrypt; mabilis pero problem ang key distribution</li>
+        <li>Asymmetric (RSA) — public/private key pair; solves key distribution</li>
+        <li>Hash functions (SHA-256) — one-way, collision-resistant</li>
+        <li>Applications: HTTPS, blockchain, secure messaging, digital signatures</li>
+      </ul>
+
+      <p style="text-align:center; margin-top:2rem;">
+        <a href="../reference/glossary.html">Glossary</a>
+      </p>
+
+      <div class="info">
+        <strong>Questions?</strong> Review or ask. Huwag mahiyang magtanong!
+        <br><br>
+        <strong>Recommended:</strong> <a href="https://www.geeksforgeeks.org/cryptography-introduction/" target="_blank">GeeksforGeeks: Cryptography Introduction</a>
+      </div>
+
+      <div class="lesson-nav"></div>
+    </div>
+  </main>
+</div>
+
+<script src="../assets/lessons-data.js"></script>
+<script src="../assets/sidebar.js"></script>
+<script src="../assets/lesson-nav.js"></script>
+<script>
+  function checkQuiz() {
+    var answers = { q1: 'a', q2: 'b', q3: 'b' };
+    for (var key in answers) {
+      var sel = document.querySelector('input[name="' + key + '"]:checked');
+      var fb = document.getElementById('feedback' + key.slice(1));
+      if (!sel) {
+        fb.textContent = 'Please select an answer.';
+        fb.className = 'quiz-feedback incorrect';
+        continue;
+      }
+      if (sel.value === answers[key]) {
+        fb.textContent = '\u2705 Correct! Well done.';
+        fb.className = 'quiz-feedback correct';
+      } else {
+        fb.textContent = '\u274C Incorrect. Review the material and try again.';
+        fb.className = 'quiz-feedback incorrect';
+      }
+    }
+  }
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('themeToggle');
+    if (btn) btn.addEventListener('click', function() {
+      var html = document.documentElement;
+      var isDark = html.getAttribute('data-theme') === 'dark';
+      if (isDark) { html.removeAttribute('data-theme'); localStorage.setItem('theme', 'light'); }
+      else { html.setAttribute('data-theme', 'dark'); localStorage.setItem('theme', 'dark'); }
+    });
+  })();
+</script>
+</body>
+</html>
